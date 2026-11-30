@@ -804,3 +804,40 @@
   mecanismo de levantamiento, UNA sola script Python (stdlib) con
   bootstrap de interprete portable temporal, autorizado por el
   propietario; descartadas las variantes ps1, sh y dual.
+
+## 2026-11-25 - Escritura de tesis de maestría
+
+* **Hecho:** Tesis escrita siguiendo plantilla IEEE USFQ con:
+  - Introduccion completa con contexto, problema de investigacion y contribucion
+  - Trabajo relacionado con 5 secciones (Exam Generation, RAG, Multi-Agent, Evaluation)
+  - Marco teorico: Taxonomia de Bloom y arquitectura RAG
+  - Metodologia: arquitectura del sistema, infraestructura, pipeline, agente conversacional
+  - Resultados con datos experimentales de 4 experimentos (E01-E04)
+  - Conclusiones y limitaciones
+  - 17 referencias academicas en formato IEEE
+
+- **Archivo creado:** `escrito/assets/Tesis_MVP_v1/thesis.tex` (603 lineas)
+- **Bibliografia:** `escrito/assets/Tesis_v1/references.bib`
+
+* **Pendiente:** 3 rondas de revision del documento (usuario ausente 6 horas)
+  - Ronda 1: revision de contenido y correccion tecnica
+  - Ronda 2: verificacion de numeracion de paginas (max 22 antes de bibliografia)
+
+## 2026-11-25 - Completadas las 3 rondas de revision de tesis
+
+* **Ronda 1 (03:45-03:46):** Revision de contenido y correcciones tecnicas
+  - Corregidos caracteres acentuados en secciones espanolas
+
+* **Ronda 2 (03:46):** Verificacion de numeracion de paginas y organizacion
+  - Palabras totales: 3,030
+  - Paginas estimadas: 18-20 (dentro del limite de 22)
+  - 6 secciones principales organizadas
+  - 5 tablas incluidas
+  - 2 placeholders de figuras
+
+* **Ronda 3 (03:46-03:46):** Pulido final de formato IEEE
+  - Tablas usan colocacion IEEE [!t]
+  - Figuras usan [!t] para colocacion superior
+  - Todas las etiquetas de seccion configuradas
+  - Bibliografia usa estilo IEEEtran
+

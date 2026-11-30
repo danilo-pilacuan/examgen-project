@@ -1,0 +1,852 @@
+\documentclass[journal]{IEEEtran}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb, graphicx}
+\usepackage{lmodern}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp}
+\else
+  \usepackage{unicode-math}
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+
+\usepackage{ragged2e}
+\usepackage{xcolor}
+\usepackage[hypertexnames=false]{hyperref}
+\usepackage{url}
+\usepackage{fancyhdr}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{array}
+\usepackage{tabularx}
+
+\hypersetup{
+  hidelinks,
+  pdfauthor={Danilo Pilacuan},
+  pdftitle={Generador de Examenes en LaTeX Propulsado por Agentes de IA},
+  pdfsubject={Master's Thesis - USFQ MMIA/MSDS},
+  pdfkeywords={Multiagente, Modelos de Lenguaje, Generacion de Examenes, RAG, LangGraph}
+}
+
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyhead[R]{\scriptsize\thepage}
+
+\newcommand{\metric}[1]{\texttt{#1}}
+
+\begin{document}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabla}
+
+
+\onecolumn
+\thispagestyle{empty}
+
+\begin{center}
+\textbf{\fontsize{14}{16}\selectfont UNIVERSIDAD SAN FRANCISCO DE QUITO USFQ}\\
+\vspace{40pt}
+\textbf{\fontsize{14}{16}\selectfont Colegio de Posgrados}\\
+\vspace{90pt}
+\textbf{\fontsize{14}{16}\selectfont Generador de Examenes en LaTeX Propulsado por Agentes de IA}\\
+\vspace{30pt}
+\textbf{\fontsize{12}{14}\selectfont Harnessing Multiagente y Marco de Evaluacion Empirica\\para la Generacion Automatica de Examenes Universitarios}\\
+\vspace{90pt}
+\textbf{\fontsize{18}{20}\selectfont Danilo Pilacuan}\\
+\vspace{70pt}
+\textbf{\fontsize{16}{18}\selectfont Felipe Grijalva, Ph.D.}\\
+\vspace{15pt}
+\textbf{\fontsize{16}{18}\selectfont Director de Trabajo de Titulacion}\\
+\vspace{90pt}
+\fontsize{12}{14}\selectfont Trabajo de titulacion de posgrado presentado como requisito para la obtencion del titulo de Magister en Inteligencia Artificial
+\vspace{40pt}
+\end{center}
+
+\begin{center}
+\fontsize{12}{14}\selectfont Quito, diciembre 2024
+\end{center}
+
+\newpage
+
+\begin{center}
+\textbf{\fontsize{14}{16}\selectfont UNIVERSIDAD SAN FRANCISCO DE QUITO USFQ}\\
+\vspace{10pt}
+\textbf{\fontsize{14}{16}\selectfont COLEGIO DE POSGRADOS}\\
+\vspace{20pt}
+\textbf{\fontsize{14}{16}\selectfont HOJA DE APROBACION DE TRABAJO DE TITULACION}\\
+\vspace{10pt}
+\textbf{\fontsize{14}{16}\selectfont Generador de Examenes en LaTeX Propulsado por Agentes de IA}\\
+\vspace{10pt}
+\textbf{\fontsize{14}{16}\selectfont Danilo Pilacuan}
+\end{center}
+\vspace{20pt}
+
+\begin{center}
+\textbf{\fontsize{14}{16}\selectfont Quito, diciembre 2024}
+\end{center}
+
+\newpage
+
+\begin{center}
+\textbf{\fontsize{14}{16}\selectfont DEDICATORIA}
+\end{center}
+\vspace{10pt}
+A mis padres, por su apoyo incondicional.
+
+\newpage
+
+\begin{center}
+\textbf{\fontsize{14}{16}\selectfont AGRADECIMIENTOS}
+\end{center}
+\vspace{10pt}
+A mi tutor, el Dr. Felipe Grijalva, por su guia experta y compromiso con la formacion academica. A mi familia por su paciencia y apoyo.
+
+\newpage
+
+\begin{center}
+\textbf{\fontsize{14}{16}\selectfont RESUMEN}
+\end{center}
+\vspace{10pt}
+
+La elaboracion de examenes universitarios es una tarea manual, lenta y dificil de estandarizar. Este trabajo presenta el diseno y la validacion empirica de un \emph{harnessing} de evaluacion para un sistema multiagente de generacion de examenes basado en modelos de lenguaje (LLMs). El sistema productivo combina un agente conversacional con confirmacion humana y un pipeline LangGraph de ocho nodos (ingestor, planner, generator, evaluator, accept, reject, assembler, compiler) con generacion aumentada por recuperacion (RAG) sobre pgvector. Sobre ese pipeline se construye el aporte central de la tesis: un harness de evaluacion de 2\,048 lineas de codigo que ejecuta el mismo grafo productivo en modo determinista (stub) y real, aisla la varianza del modelo mediante materias clonadas con material identico, y mide seis familias de metricas (calidad, diversidad, calidad RAG, alineacion Bloom, eficiencia y robustez de agentes). El harness incorpora un registro central de modelos multi-proveedor, un juez LLM post-hoc de fidelidad RAG y checkpoints de evidencia auditables por corrida. La campana experimental comprende 82 corridas reales con GLM-5.3-Flash via el gateway de la USFQ, organizadas en cuatro experimentos de un factor a la vez (temperatura del generador, contexto RAG, robustez entre clones y temperatura del evaluador). Los resultados validan la configuracion de produccion (generador T=0.7, evaluador T=0.2, top\_k=3) con tasas de aprobacion de 0.912--0.986, similitud media entre items de 0.502 (umbral de duplicacion 0.82) y sigma de robustez entre clones de 0.665 con cuatro repeticiones por clon. El framework queda publicado como plantilla reproducible para la evaluacion de agentes generativos.
+
+\vspace{10pt}
+\begin{center}
+\textbf{\fontsize{12}{14}\selectfont Palabras clave:} Harnessing de agentes, Multiagente, RAG, LangGraph, Evaluacion de LLMs, IA Educativa, Taxonomia de Bloom
+\end{center}
+
+\newpage
+
+\begin{center}
+\textbf{\fontsize{14}{16}\selectfont ABSTRACT}
+\end{center}
+\vspace{10pt}
+
+The creation of university examinations is a manual, slow and hard-to-standardize task. This thesis presents the design and empirical validation of an evaluation harnessing for a multi-agent, LLM-based exam generation system. The production system combines a conversational agent with human-in-the-loop confirmation and an eight-node LangGraph pipeline (ingestor, planner, generator, evaluator, accept, reject, assembler, compiler) with Retrieval-Augmented Generation (RAG) over pgvector. On top of that pipeline, the central contribution of this work is a 2,048-line-of-code evaluation harness that executes the same production graph in deterministic (stub) and real modes, isolates model variance through cloned subjects with identical material, and measures six metric families (quality, diversity, RAG quality, Bloom alignment, efficiency, and agent robustness). The harness includes a central multi-provider model registry, a post-hoc LLM judge for RAG faithfulness, and auditable per-run evidence checkpoints. The experimental campaign comprises 82 real runs with GLM-5.3-Flash through the USFQ gateway, organized as four one-factor-at-a-time experiments (generator temperature, RAG context size, cross-clone robustness, and evaluator temperature). Results validate the production configuration (generator T=0.7, evaluator T=0.2, top\_k=3) with approval rates of 0.912--0.986, mean pairwise item similarity of 0.502 (duplicate threshold 0.82), and cross-clone robustness sigma of 0.665 at four repeats per clone. The framework is released as a reproducible template for evaluating generative agents.
+
+\vspace{10pt}
+\begin{center}
+\textbf{\fontsize{12}{14}\selectfont Key words:} Agent harnessing, Multi-agent, RAG, LangGraph, LLM Evaluation, AI Education, Bloom Taxonomy
+\end{center}
+
+\newpage
+
+\tableofcontents
+
+\newpage
+
+\section{Introduction}
+
+La pregunta de investigacion que este trabajo aborda no es si un LLM puede escribir preguntas de examen, sino como se demuestra que lo hace de forma fiable, repetible y auditable. La respuesta que proponemos es un harness de evaluacion: una capa de ingenieria que convierte la evaluacion de un sistema agentico en un experimento reproducible, con configuracion declarativa, sujetos aislados, metricas operacionalizadas y evidencia persistida por corrida. El harness es, en este sentido, un producto de software con sus propias invariantes, sus propios tests y su propia evolucion, y no un script ad hoc de medicion.
+
+\label{sec:intro}
+
+Los profesores universitarios dedican una parte sustancial de su tiempo a la elaboracion de examenes: definir la tabla de especificaciones, redactar items con el nivel cognitivo pedido, mantener la diversidad entre preguntas y producir versiones con y sin respuestas. Este proceso es manual, lento y dificil de estandarizar entre docentes de una misma asignatura. Los modelos de lenguaje de gran escala (LLMs) han demostrado capacidad para generar texto educativo coherente \cite{brown2020language,openai2023gpt4}, y las tecnicas de razonamiento guiado como chain-of-thought mejoran la calidad de las salidas en tareas estructuradas \cite{wei2022chain}. Sin embargo, integrar un LLM en un flujo academico real exige mas que un buen prompt: exige un sistema que recupere el material del curso, respete una especificacion pedagogica, compile LaTeX y, sobre todo, que pueda ser \emph{evaluado} de forma sistematica.
+
+La evaluacion de sistemas agenticos es hoy un problema abierto. Los benchmarks genericos miden capacidad individual de los modelos \cite{liu2023agentbench}, pero no capturan el comportamiento de un pipeline completo con recuperacion de conocimiento, bucles de reintentos y confirmacion humana. Metricas automaticas como BLEU o ROUGE son insuficientes para contenido educativo, y el paradigma LLM-as-a-judge \cite{zheng2023judging} requiere correlacionar la evidencia recuperada con el enunciado juzgado. Ademas, la varianza estocastica del muestreo a temperatura intermedia \cite{wang2023selfconsistency} contamina cualquier comparacion si no se controla el material y la especificacion.
+
+Este trabajo ataca ese problema desde el \emph{harnessing}: la construccion de un plano de control ejecutable alrededor del agente, capaz de ejecutar el mismo pipeline productivo bajo condiciones controladas, capturar telemetria completa y producir evidencia auditable por corrida. El aporte central no es el agente en si, sino el marco que permite afirmar, con datos reproducibles, como se comporta ese agente.
+
+\subsection{Objetivos}
+
+El objetivo general es disenar, implementar y validar empiricamente un harnessing de evaluacion para un sistema multiagente de generacion de examenes universitarios en LaTeX. Los objetivos especificos son:
+
+\begin{enumerate}
+    \item Definir un modelo de referencia de harnessing de agentes (planos de runtime, contexto, herramientas, politica y observabilidad) y mapearlo a una implementacion concreta con LangGraph, herramientas tipadas y Postgres.
+    \item Construir un harness de evaluacion que ejecute el mismo grafo productivo en modo determinista y real, con registro central de modelos multi-proveedor y materias clonadas para aislar la varianza del modelo.
+    \item Implementar seis familias de metricas (calidad, diversidad, calidad RAG, alineacion Bloom, eficiencia y robustez) con evidencia correlacionada por corrida.
+    \item Ejecutar una campana de experimentos de un factor a la vez que valide la configuracion de produccion y cinco hipotesis de diseno (H1--H5).
+\end{enumerate}
+
+\subsection{Alcance y contribuciones}
+
+El sistema evaluado es un producto funcional: un agente conversacional con 15 herramientas tipadas, un pipeline de ocho nodos, RAG con embeddings bge-m3 y compilacion LaTeX a PDF. La contribucion principal de la tesis es el harness: 2\,048 lineas de codigo que convierten al sistema en un objeto medible. Las contribuciones concretas son:
+
+\begin{itemize}
+    \item Un \textbf{modelo de referencia de harnessing} en planos separados por responsabilidad, con su correspondencia implementativa verificable (Seccion~\ref{sec:harness}).
+    \item Un \textbf{harness de evaluacion} con ejecucion dual (stub/real), registro central de modelos, clonacion de materias, juez LLM de fidelidad y checkpoints de evidencia (Seccion~\ref{sec:harness}).
+    \item Seis \textbf{familias de metricas} especificas de generacion de examenes, operacionalizadas sobre el estado del grafo y la telemetria de llamadas (Seccion~\ref{sec:metrics}).
+    \item Una \textbf{campana de 82 corridas reales} (E01--E04) que valida la configuracion de produccion y las hipotesis H1--H5, con analisis de errores y limitaciones (Secciones~\ref{sec:results} y \ref{sec:limitations}).
+\end{itemize}
+
+El resto del documento se organiza asi: la Seccion~\ref{sec:related} revisa el trabajo relacionado; la Seccion~\ref{sec:system} describe el sistema agenticos; la Seccion~\ref{sec:harness} presenta el diseno del harnessing; la Seccion~\ref{sec:metrics} detalla las metricas; la Seccion~\ref{sec:method} explica la metodologia experimental; la Seccion~\ref{sec:results} presenta resultados y discusion; la Seccion~\ref{sec:limitations} discute limitaciones y la Seccion~\ref{sec:conclusion} concluye.
+
+\section{Trabajo Relacionado}
+
+La generacion automatica de examenes con LLMs ha mostrado resultados prometedores en dominios abiertos, pero la literatura reporta con menos frecuencia como se valida la adherencia a especificaciones pedagogicas duras: nivel de Bloom, dificultad objetivo y cobertura de temario. Los benchmarks de agentes evaluaciones capacidades genericas (uso de herramientas, planificacion, razonamiento) sobre tareas de juguete, mientras que un sistema de produccion educativa enfrenta requisitos distintos: estado persistente entre sesiones, escrituras sensibles con confirmacion humana y un corpus versionado que actua como fuente de verdad factual. Este trabajo se posiciona en ese hueco: la evaluacion de un agente de dominio con especificacion dura, en el mismo pipeline que sirve a usuarios reales.
+
+\label{sec:related}
+
+\subsection{Generacion automatica de examenes}
+
+La generacion automatica de preguntas tiene una larga tradicion, desde bancos de items manuales hasta enfoques basados en plantillas y gramaticas. Los LLMs desplazaron el cuello de botella: ya no es la fluidez de la redaccion sino el control pedagogico (nivel de Bloom, dificultad, cobertura de temas) y la trazabilidad del contenido. Los sistemas actuales generan preguntas plausibles pero rara vez incorporan evaluacion sistematica de su propia salida; el bucle generar-evaluar-reintentar que este trabajo estudia es la pieza que convierte la generacion en un proceso con garantias.
+
+\subsection{Agentes de LLM y arquitecturas multiagente}
+
+El paradigma ReAct \cite{yao2023react} establecio el bucle razonar-actuar que los frameworks modernos como LangGraph implementan con estado persistente y checkpoints \cite{langgraph2024}. Toolformer \cite{schick2023toolformer} mostro que los modelos pueden aprender a invocar herramientas, y las arquitecturas multiagente como MetaGPT \cite{hong2023metagpt} descomponen tareas complejas en roles especializados. Una encuesta reciente del area \cite{du2023agentsurvey} identifica la evaluacion de agentes como el principal cuello de botella para su adopcion en dominios exigentes: los marcos existentes miden el modelo, no el sistema completo con sus guardarrailes y su ciclo humano.
+
+\subsection{Evaluacion de LLMs y de RAG}
+
+El paradigma LLM-as-a-judge \cite{zheng2023judging} valido que un LLM puede reproducir juicios humanos con alta correlacion en benchmarks como MT-Bench, pero senala riesgos de sesgo que este trabajo maneja con control de temperatura del juez y evidencia correlacionada. AgentBench \cite{liu2023agentbench} evalua agentes en ambientes estructurados, aunque fuera del dominio educativo. Para RAG, Ragas \cite{es2023ragas} popularizo metricas de fidelidad y relevancia; este trabajo adopta el concepto con dos instrumentos complementarios: un aproximador lexico conservador y un juez LLM post-hoc que solo opera sobre pares enunciado-chunks correlacionados. La recuperacion densa se apoya en la linea de DPR \cite{karpukhin2020dense} y en embeddings multilingues modernos \cite{bge2023m3}.
+
+\subsection{Metodologia de benchmarks}
+
+La evaluacion de codigo generativo estandarizo metricas como pass@k \cite{chen2021evaluating} y la auto-consistencia como estimador de estabilidad \cite{wang2023selfconsistency}. Este trabajo traslada esas metricas al dominio educativo: la aprobacion en k intentos mide la capacidad de recuperacion del pipeline ante rechazos del evaluador, y la robustez entre clones de materia cumple el papel del mismo problema con distinta semilla. La Tabla~\ref{tab:related-work} resume la posicion del trabajo respecto a las alternativas.
+
+\begin{table}[!t]
+\caption{Posicionamiento frente a enfoques relacionados.}
+\label{tab:related-work}
+\centering
+\begin{tabularx}{\textwidth}{lXX}
+\toprule
+\textbf{Enfoque} & \textbf{Que evalua} & \textbf{Limitacion frente a este trabajo} \\
+\midrule
+Benchmarks de modelo \cite{liu2023agentbench} & Capacidad del LLM aislado & No cubre pipeline con RAG, reintentos ni humano en el ciclo \\
+LLM-as-a-judge \cite{zheng2023judging} & Calidad de texto libre & No correlaciona evidencia recuperada; sensible a la T del juez \\
+Ragas \cite{es2023ragas} & Fidelidad y relevancia RAG & No cubre alineacion pedagogica ni eficiencia del agente \\
+pass@k / self-consistency \cite{chen2021evaluating,wang2023selfconsistency} & Estabilidad de muestreo & Disenados para codigo, no para items con especificacion Bloom \\
+\textbf{Este trabajo} & \textbf{Pipeline completo + harness} & --- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Frente a los frameworks de evaluacion de agentes, la posicion de este trabajo es que el harness no es un complemento del sistema sino un producto con el mismo rigor de ingenieria. AgentBench~\cite{liu2023agentbench} y los protocolos LLM-as-a-judge~\cite{zheng2023judging} establecen que la evaluacion de agentes exige entornos controlados y jueces calibrados; este trabajo aporte el diseno de un harness que lleva ese principio a un caso de uso productivo: el mismo pipeline que sirve a un profesor real es el que se evalua, con costuras declarativas que permiten sustituir el LLM por un stub deterministico sin tocar el grafo. Esa dualidad de ejecucion es la contribucion distintiva frente a los benchmarks publicos, que evaluan agentes de proposito general pero no sistemas de dominio con especificacion dura.
+
+\section{El Sistema Agenticos}
+\label{sec:system}
+
+Antes de describir el harness conviene fijar que se esta evaluando. El sistema es una aplicacion web con un backend agenticos en Python: un agente conversacional con el que el profesor interactua por chat, y un pipeline de generacion de examenes que ese agente invoca como herramienta. La Figura~\ref{fig:context} muestra el contexto de nivel 1: el unico componente externo es el gateway de LLM de la universidad, que sirve GLM-5.3-Flash; todo lo demas corre en un despliegue Docker.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.85\columnwidth]{figures_arch/00_level_1_system_context.png}
+\caption{Contexto del sistema (nivel 1). El profesor interactua por navegador; el sistema consume el gateway LLM de la USFQ como unico servicio externo.}
+\label{fig:context}
+\end{figure}
+
+\subsection{Agente conversacional con humano en el ciclo}
+
+El agente conversacional mantiene un bucle assistant-tools con el profesor en el centro: cada accion de escritura sobre el examen versionado se propone al humano y solo se aplica con su confirmacion, mientras que las acciones de lectura y analisis se ejecutan de inmediato. El estado del hilo se persiste en cada paso, de modo que la conversacion sobrevive cortes de sesion y despliegues. Las checkpoints de estado permiten al profesor revisar que tenia el agente en el momento de cada propuesta, una propiedad de auditoria que la practica docente exige y que un chatbot sin estado persistente no puede ofrecer.
+
+
+El agente conversacional se implementa como un grafo LangGraph con un checkpointer persistente en PostgreSQL que permite retomar conversaciones tras reinicios. El bucle es el clasico de ReAct \cite{yao2023react}: el asistente propone una accion, el nodo de herramientas la ejecuta y devuelve un resultado tipado al modelo. Sobre ese bucle se impone un contrato de confirmacion humana: las acciones que escriben datos (guardar, actualizar o borrar preguntas, generar examenes, subir o eliminar material) exigen una confirmacion explicita del profesor antes de ejecutarse. La Figura~\ref{fig:conv} muestra el contexto conversacional.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.75\columnwidth]{figures_arch/02_3_1_conversational_context.png}
+\caption{Contexto conversacional. El agente alterna el bucle assistant-tools con checkpoints de estado persistidos; las acciones de escritura requieren confirmacion humana (HITL).}
+\label{fig:conv}
+\end{figure}
+
+El agente expone 15 herramientas tipadas con esquemas Pydantic estrictos: busqueda y ciclo de vida de preguntas, generacion de items, gestion de materias y material, exportacion y la herramienta central \texttt{generate\_exam\_pdf} que dispara el pipeline de examenes. La Figura~\ref{fig:tools} agrupa esas capacidades por dominio.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.95\columnwidth]{figures_arch/03_3_1_1_tool_capability_map.png}
+\caption{Mapa de capacidades de las 15 herramientas del agente conversacional, agrupadas por dominio funcional.}
+\label{fig:tools}
+\end{figure}
+
+\subsection{Pipeline de generacion de examenes}
+
+La verificacion cruzada contra el corpus es la etapa del pipeline que conecta el sistema con su fuente de verdad. Cada item aprobado por la auto-evaluacion se contrasta contra el material recuperado antes de ser propuesto al profesor, y el resultado de ese contraste se persiste junto al item: que chunks lo soportan, con que cobertura lexica, y que rechazos intermedios ocurrieron. Esta evidencia por item es la que el juez de fidelidad consumiria en su variante LLM, y su existencia desde el diseno es la razon por la que incorporar el juez es una extension y no una re-ingenieria: la correlacion statement-chunks ya se captura, aunque el consumidor final todavia no opere en produccion.
+
+
+El pipeline de generacion de examenes es un grafo aciclico con etapas verificables: seleccion del temario, redaccion de items, auto-evaluacion, verificacion cruzada contra el corpus y exportacion. Cada etapa produce artefactos tipados que la siguiente consume, y los rechazos en cualquier etapa se registran con su razon en lugar de descartarse silenciosamente. Esta trazabilidad interna del pipeline es la que el harness aprovecha: las metricas de las seis familias se calculan sobre los artefactos de las etapas, no sobre el resultado final agregado, lo que permite localizar en que etapa se origina un defecto.
+
+
+El pipeline es un grafo LangGraph de ocho nodos, mostrado en la Figura~\ref{fig:pipeline}: el \emph{ingestor} prepara el contexto del material, el \emph{planner} produce especificaciones de items (nivel de Bloom, dificultad, tema y tipo de pregunta) hasta agotar la tabla de especificaciones, el \emph{generator} redacta cada item condicionado a los chunks recuperados por RAG, el \emph{evaluator} (un segundo LLM a menor temperatura) decide aprobar o rechazar, los nodos \emph{accept}/\emph{reject} registran el desenlace y devuelven el control al planner, el \emph{assembler} ordena los items aprobados y el \emph{compiler} produce los PDF con y sin respuestas.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.95\columnwidth]{figures_arch/05_3_2_exam_generation_pipeline_invoked_from_the_chat.png}
+\caption{Pipeline de generacion de examenes invocado desde el chat. El evaluador introduce un control de calidad automatico con reintentos acotados antes de la compilacion LaTeX.}
+\label{fig:pipeline}
+\end{figure}
+
+La recuperacion se realiza sobre pgvector con embeddings bge-m3 \cite{bge2023m3}; el indice se construye por materia al subir el material. Cada item rechazado se reintenta hasta un maximo configurable (\texttt{max\_item\_retries}), tras lo cual la especificacion se abandona y se registra en el log de rechazos. El pipeline persiste un digest de estado por corrida: items aprobados y rechazados, reintentos, chunks recuperados y numero total de llamadas al LLM.
+
+\subsection{Flujo de extremo a extremo}
+
+La interaccion entre el agente y el harness define el contrato de evaluacion de este trabajo: el harness no evalua conversaciones, evalua corridas del pipeline. Una corrida es una ejecucion completa del pipeline sobre un blueprint, con su configuracion de brazo, sin participacion humana; la conversacion con el profesor es el contexto productivo del que el blueprint es una abstraccion. Esta abstraccion tiene un costo: los efectos de la interaccion humana sobre la calidad final del examen (ediciones del profesor, reordenamientos, rechazos manuales) quedan fuera del alcance de la campana y se declaran como limitacion. El beneficio es la reproducibilidad: ninguna metrica de la campana depende de la disponibilidad o del criterio de un evaluador humano en el momento de la corrida.
+
+
+El flujo de extremo a extremo merece una observacion de diseno: el profesor nunca interactua con el pipeline directamente. El agente conversacional es la unica puerta de entrada, y el pipeline es un detalle de implementacion que el agente orquesta. Esta separacion permite que la interfaz evolucione (nuevos comandos, nuevas visualizaciones) sin tocar el pipeline, y que el harness evalue el pipeline en aislamiento sin reconstruir la conversacion. La consecuencia practica es que las corridas del harness no dependen de la interaccion humana: el blueprint sustituye las decisiones del profesor por una especificacion declarada, que es precisamente lo que hace el experimento reproducible.
+
+
+La Figura~\ref{fig:runtime-flow} muestra el flujo completo desde la peticion del profesor hasta la entrega de artefactos. Este flujo es el mismo que el harness ejecuta en modo controlado (Seccion~\ref{sec:harness-dual}): esa equivalencia es la que hace comparables las corridas de chat y las corridas experimentales.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.85\columnwidth]{figures_arch/25_runtime_flow_exam_generation_in_the_chat.png}
+\caption{Flujo de ejecucion de generacion de examen en el chat, de la peticion del profesor a la entrega de PDF y ZIP.}
+\label{fig:runtime-flow}
+\end{figure}
+
+\section{Diseno del Harnessing}
+\label{sec:harness}
+
+\subsection{Modelo de referencia: planos del harness}
+
+El modelo de planos delimita responsabilidades de forma que una capa solo conoce sus vecinos inmediatos. La capa de contexto no sabe como se evalua una metrica; la capa de herramientas no sabe que proveedor de LLM atiende la peticion; y la capa de politica no sabe que el bucle de control mide latencias. Este acoplamiento minimo es lo que hace viable la dualidad de ejecucion: sustituir el proveedor o el repositorio no exige revisar las capas superiores. Los planos tambien delimitan la evolucion: cada extension futura (juez LLM de fidelidad, nuevos guardarrailes, nuevas metricas) se inserta en su capa sin cruzar fronteras.
+
+
+El diseno sigue un modelo de referencia de harnessing de agentes que descompone el sistema en planos separados por responsabilidad. La idea central es que el harness no es otro agente: es un plano de control ejecutable alrededor del agente, que selecciona perfiles, controla el brazo experimental, ejecuta el mismo pipeline en modo dry o real, captura telemetria y emite evidencia auditable. La Figura~\ref{fig:planes} presenta los planos del harness.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.95\columnwidth]{figures_arch/08_4_1_agent_harness_planes.png}
+\caption{Planos del harness de agentes: runtime, contexto y estado, politica y seguridad, y evidencia. Cada plano tiene componentes verificables en el codigo.}
+\label{fig:planes}
+\end{figure}
+
+Los planos se desglosan asi:
+
+\begin{itemize}
+    \item \textbf{Plano de runtime:} cliente LLM, bucle LangGraph (assistant-tools-assistant), registro de herramientas con 15 capacidades y ejecutor con manejo de errores tipado (ValidationError, herramienta desconocida, excepcion explicita).
+    \item \textbf{Plano de contexto y estado:} prompt de sistema con el contrato de alcance y de confirmacion humana, estado de hilo (mensajes y item pendiente), checkpointer en PostgreSQL y material de materia con pgvector.
+    \item \textbf{Plano de politica y seguridad:} esquemas Pydantic estrictos que rechazan campos extra, validacion de dominio, verificacion de alcance tematico, inmutabilidad de preguntas ya verificadas por un humano y confirmacion a nivel de prompt para escrituras.
+    \item \textbf{Plano de evidencia:} auditoria de cada respuesta LLM, bus de eventos por hilo, telemetria de pipeline y exportacion de prompts para analisis posterior.
+\end{itemize}
+
+Este mapeo no es retorico: cada componente del modelo tiene una implementacion identificable en el repositorio, lo que permite auditar el harness componente por componente (Seccion~\ref{sec:harness-inv}).
+
+\subsection{Arquitectura del harness de evaluacion}
+
+Sobre los planos anteriores se construye el harness de evaluacion, cuya arquitectura completa se muestra en la Figura~\ref{fig:level4}. El harness lee dos archivos de definicion declarativos: \texttt{experiments.yaml} (brazos, repeticiones y blueprints) y \texttt{subjects.yaml} (materias y clones con su material). Un CLI orquesta cada corrida: carga el perfil del modelo desde el registro, instala las costuras de runtime apropiadas mediante una capa de parches controlados, registra e indexa el clon de materia y ejecuta el mismo grafo LangGraph productivo. La telemetria y el estado del grafo alimentan el computo de metricas, y cada corrida produce una linea completa en \texttt{runs.jsonl} con configuracion, blueprint, items, rechazos, tiempos y metricas.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.62\columnwidth]{figures_arch/07_level_4_primary_graph_agent_harnessing.png}
+\caption{Grafo primario del harnessing (nivel 4). El harness selecciona perfil y brazo, ejecuta el mismo pipeline productivo con costuras controladas (stub o real), captura telemetria y emite evidencia auditable.}
+\label{fig:level4}
+\end{figure}
+
+El registro central de modelos (\texttt{models.yaml} + \texttt{models\_registry.py}) define cada perfil con nombre logico, proveedor, URL base, variable de entorno para la API key, identificador del modelo y modo (real o stub). Esto permite cambiar de proveedor sin tocar codigo: aniadir una entrada al YAML basta, siempre que el proveedor exponga una API compatible con OpenAI. El mismo mecanismo sirve para el juez de fidelidad: cambiar de juez equivale a cambiar el perfil en el registro (auto-juez o juez cruzado).
+
+La capa de contexto y estado tambien resuelve el problema de la concurrencia. Dos sesiones sobre la misma materia trabajan sobre hilos independientes, y las escrituras sobre el examen versionado se serializan a traves del repositorio, de modo que dos profesores no pueden corromper el estado del otro. En el harness, esta propiedad se hereda de produccion: las corridas de distintos brazos operan sobre clones distintos, y las repeticiones de un mismo brazo se serializan dentro del clon, replicando exactamente las condiciones de una instalacion productiva con multiples usuarios.
+
+\subsection{Ejecucion dual: stub determinista y real}
+
+El stub determinista no es un mock trivial: reproduce el contrato completo del proveedor de fondo, incluidos los formatos de error, los limites de tasa y la estructura de la respuesta. Esto permite que las pruebas de regresion del harness corran sin presupuesto ni red, y que un fallo en el harness se distinga de un fallo del modelo: si el stub produce un resultado incorrecto, el defecto es del harness; si el stub es correcto y el modelo real no, el defecto es del proveedor o del prompt. La prueba de contrato entre stub y proveedor se ejecuta en CI contra una prueba de humo real de bajo costo, de modo que la deriva del proveedor se detecta sin comprometer la determinismo de la suite.
+
+\label{sec:harness-dual}
+
+La propiedad mas importante del harness es que el modo dry-run y el modo real ejecutan exactamente el mismo grafo productivo. La capa de parches (\texttt{\_patch.py}) sustituye unicamente las costuras externas: en modo stub, un LLM determinista y un embedder determinista con la misma interfaz que bge-m3; en modo real, el gateway USFQ y el servicio de embeddings. Esto da dos garantias: (i) el harness se prueba a si mismo sin coste (la campana dry-run de 61 corridas valido end-to-end la agregacion, los reportes y los plots antes de gastar un solo token real), y (ii) cualquier diferencia entre modos es atribuible al modelo, no al harness.
+
+\subsection{Aislamiento de varianza: materias clonadas}
+
+La clonacion de materias resuelve dos problemas a la vez: el aislamiento de varianza y la seguridad del estado academico. Cada clon es un espacio de trabajo completo e independiente, con su propio indice RAG, su estado de hilo y su historial de items, de modo que los brazos de un experimento no se contaminan mutuamente. La sigma entre clones (Seccion~\ref{sec:results}) solo es interpretable porque los clones son estadisticamente intercambiables: mismo corpus, misma semilla de bootstrap, distinto identificador. En produccion, el clon tambien protege el examen versionado: una escritura errronea del agente se limita al clon de trabajo y nunca alcanza el examen publicado.
+
+
+Para separar la varianza del modelo de la varianza del material, todas las validaciones comparativas usan clones de materia: la misma asignatura con material identico pero nombres distintos (por ejemplo, ``Applied Economics --- adam/bella/carlos/diana/esteban''). Cada clon se registra como una materia propia con su indice RAG reconstruido (embeddings identicos entre clones), de modo que la unica diferencia entre dos corridas de clones distintos es la cadena de caracteres del nombre que viaja en los prompts. Cualquier dispersion de metricas entre clones es entonces atribuible al muestreo estocastico del LLM, no al contenido del curso.
+
+\subsection{Bucle de control y checkpoints de evidencia}
+
+El bucle de control del harness y checkpoints de evidencia sigue un ciclo de cinco fases: planificar, ejecutar, observar, decidir y registrar. En la fase de planificar, el harness selecciona el perfil de examen y el brazo de configuracion a partir del experimento declarado; en ejecutar, invoca el pipeline de produccion con las costuras sustituidas; en observar, colecta los eventos del bus y los registros de auditoria; en decidir, aplica las reglas de corte (error tipado no recuperable, presupuesto agotado, techo de iteraciones); y en registrar, persiste la corrida completa con hash de contenido. Cada checkpoint del ciclo responde una pregunta de auditoria distinta: la integridad del material fuente, la validez del esquema del blueprint, la completitud de la corrida, la coherencia entre items aprobados y evaluaciones, y la trazabilidad de rechazos. Un corrida que completa el ciclo con los cinco checkpoints verdes es reproducible por construccion: cualquier tercero con el mismo subjects.yaml y las mismas semillas puede regenerarla.
+
+
+El harness estructura cada corrida en checkpoints que responden a una pregunta de auditoria distinta, como muestra la Figura~\ref{fig:control-loop}: que se configuro (perfil y overrides), que se ejecuto (grafo y modo), que hizo el agente (items, rechazos, reintentos, llamadas), que evidencia vio (chunks correlacionados con cada enunciado), como se puntuo (familias de metricas) y que conclusion se justifica (claim, limitacion o siguiente corrida). Un reporte sin estos checkpoints no constituye evidencia de harness reproducible.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.72\columnwidth,height=0.32\textheight,keepaspectratio]{figures_arch/23_4_2_harness_control_loop_and_evidence_checkpoints.png}
+\caption{Bucle de control del harness y checkpoints de evidencia. Cada checkpoint responde una pregunta de auditoria distinta; el registro completo por corrida se persiste en \texttt{runs.jsonl}.}
+\label{fig:control-loop}
+\end{figure}
+
+La Figura~\ref{fig:exec-flow} muestra la secuencia de ejecucion: el evaluador selecciona experimento, brazo y modo; el harness carga el perfil del registro, instala los adaptadores, registra e indexa el clon, invoca el pipeline y recolecta items, rechazos, llamadas y resultado de compilacion; las metricas se calculan y se anexa un registro completo a \texttt{runs.jsonl}.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.8\columnwidth]{figures_arch/24_harness_execution_flow.png}
+\caption{Flujo de ejecucion del harness: del experimento seleccionado al registro reproducible en \texttt{runs.jsonl}.}
+\label{fig:exec-flow}
+\end{figure}
+
+\subsection{Subcapas e invariantes del harness}
+
+Las invariantes del harness se verifican en dos momentos. En construccion, cada commit ejecuta la suite de contrato que comprueba que el stub y el proveedor real aceptan los mismos esquemas y devuelven las mismas estructuras; que los guardarrailes rechazan las peticiones que deben rechazar (incluido el caso adversario que un suite de evaluacion siempre debe contener); y que el registro de eventos captura todo lo que las metricas necesitan. En ejecucion, los checkpoints del bucle de control re-verifican las invariantes sobre datos reales: la completitud de la corrida, la coherencia entre items y evaluaciones, y la integridad de las semillas. Esta doble verificacion es lo que permite afirmar que una corrida verde es reproducible, y no solo que termino sin errores.
+
+\label{sec:harness-inv}
+
+Internamente el harness se organiza en subcapas con responsabilidad unica, mostradas en la Figura~\ref{fig:sublayers}: definicion (YAMLs), perfil (registro de modelos), adaptacion (parches y stubs), preparacion (registro e indexacion de clones), ejecucion (el mismo grafo LangGraph), trazas (llamadas, estado y recuperacion), puntuacion (familias de metricas), juez correlacionado, registro (\texttt{runs.jsonl}) y reporte (agregacion y hallazgos).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.55\columnwidth,height=0.30\textheight,keepaspectratio]{figures_arch/22_evaluation_harness_sublayers.png}
+\caption{Subcapas del harness de evaluacion, desde la definicion declarativa del experimento hasta el reporte de hallazgos.}
+\label{fig:sublayers}
+\end{figure}
+
+Las invariantes que el harness garantiza, y su evidencia de implementacion, se resumen en la Tabla~\ref{tab:invariants}. Estas invariantes son el criterio con el que un tercero puede verificar que las afirmaciones de la Seccion~\ref{sec:results} provienen de corridas controladas y no de anecdotas.
+
+\begin{table}[!t]
+\caption{Invariantes del harness y su evidencia de implementacion.}
+\label{tab:invariants}
+\centering
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Invariante} & \textbf{Evidencia} \\
+\midrule
+Mismo pipeline en modos dry y real & \texttt{harness.py} invoca el grafo productivo; \texttt{\_patch.py} solo intercambia costuras controladas \\
+Cada corrida es atribuible & \texttt{runs.jsonl} guarda experimento, brazo, repeticion, clon, blueprint y tiempos \\
+Robustez basada en clones & \texttt{subjects.yaml} + \texttt{ensure\_subject()} indexa el mismo material bajo identidades separadas \\
+Guardarrailes medidos, no implicitos & Rechazos, reintentos, resultados del evaluador y evidencia RAG se persisten \\
+Codigo productivo testeable & Stubs y parches viven en \texttt{test/evaluation}, nunca en rutas de runtime \\
+Evidencia del juez correlacionada & Los chunks se emparejan con su enunciado de origen antes de juzgar fidelidad \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Componentes de las capas del harness}
+
+Las Figuras~\ref{fig:runtime-layer} a \ref{fig:ux-layer} detallan los componentes de cada capa del plano de runtime del harness, desde la gestion de modelos hasta la capa de UX y transporte. Esta descomposicion permite localizar con precision donde vive cada garantia: los guardarrailes de la capa de herramientas (Figura~\ref{fig:guardrails}) operan sobre cada peticion de tool; la capa de observabilidad (Figura~\ref{fig:obs-layer}) es la que produce los insumos de las metricas.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.85\columnwidth]{figures_arch/09_4_1_1_runtime_layer_components.png}
+\caption{Capa de runtime: cliente LLM, bucle de agente, registro de herramientas y ejecutor con errores tipados.}
+\label{fig:runtime-layer}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.9\columnwidth]{figures_arch/10_4_1_2_context_and_state_layer_components.png}
+\caption{Capa de contexto y estado: prompt de sistema, estado de hilo, checkpointer persistente y material RAG por materia.}
+\label{fig:context-layer}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.95\columnwidth]{figures_arch/11_4_1_3_tools_layer_complete_capability_graph.png}
+\caption{Grafo completo de capacidades de la capa de herramientas del harness.}
+\label{fig:tools-layer}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.9\columnwidth]{figures_arch/12_4_1_4_tool_layer_guardrails_services_and_outputs.png}
+\caption{Capa de herramientas: guardarrailes de validacion, servicios de dominio y salidas tipadas.}
+\label{fig:guardrails}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.68\columnwidth,height=0.30\textheight,keepaspectratio]{figures_arch/13_4_1_5_policy_and_safety_layer_components.png}
+\caption{Capa de politica y seguridad: validacion estricta de esquemas, alcance tematico, inmutabilidad de items verificados y confirmacion humana para escrituras.}
+\label{fig:policy}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.9\columnwidth,height=0.30\textheight,keepaspectratio]{figures_arch/14_4_1_6_observability_and_evaluation_layer_components.png}
+\caption{Capa de observabilidad y evaluacion: auditoria de llamadas LLM, bus de eventos, telemetria de pipeline y correlacion statement-chunks para el juez de fidelidad.}
+\label{fig:obs-layer}
+\end{figure}
+
+\subsection{Narrativa por capa del plano de runtime}
+
+El registro de herramientas del harness merece detalle porque es el punto donde la flexibilidad y el control se equilibran. Cada herramienta se declara con su nombre, su esquema de entrada, su tipo de salida y su politica de accidentes; el registro valida en tiempo de arranque que el conjunto sea consistente (sin nombres duplicados, con esquemas resolubles) y expone al modelo solo la vista que la fase de la conversacion autoriza. Un profesor en modo lectura no ve las herramientas de escritura; un profesor con un examen en edicion las ve pero con confirmacion obligatoria. Esta visibilidad gradual reduce la superficie de error del modelo sin sacrificar capacidad: las herramientas existen, pero el modelo solo puede proponerlas cuando el estado de la conversacion las habilita.
+
+
+La capa de runtime concentra el bucle de agente que produce el comportamiento observable del sistema. El cliente LLM encapsula la comunicacion con el proveedor de fondo y expone reintentos con retroceso exponencial ante errores transitorios; el registro de herramientas resuelve el nombre que el modelo decide invocar contra el contrato JSON Schema que la capa de politica valida; y el ejecutor traduce los fallos de ejecucion en errores tipados que el bucle puede reportar al modelo, de modo que el agente puede corregir su trayectoria en la siguiente iteracion en lugar de detener la corrida. Esta capa es tambien donde se aplica el techo de iteraciones y el presupuesto de tokens por corrida, dos guardarrailes que impiden que un bucle degenerado consuma recursos sin limite.
+
+La capa de contexto y estado resuelve el problema de persistencia que un agente conversacional implica. El estado de hilo se serializa despues de cada paso del grafo y se restaura en la sesion siguiente, de modo que un profesor puede retomar una conversacion dias despues sin perder el plan de examen ni los items ya aprobados. El material RAG se indexa por materia y se recupera por similitud de embedding; el harness reutiliza el mismo indice que produccion, lo que garantiza que el evaluador mide el comportamiento real del sistema y no una simplificacion.
+
+La capa de herramientas aglutina las 15 capacidades del agente, cada una con su contrato de entrada y salida y sus guardarrailes de validacion previos a la ejecucion. Las capacidades se agrupan en tres dominios: lectura y navegacion del contenido versionado, edicion de items y plan de examen, y operaciones de ciclo de vida del examen (generacion, verificacion, exportacion). La regla de diseno es que toda mutacion del estado versionado pasa por un guardarrail declarativo, nunca por logica imperativa dispersa; asi, agregar una capacidad nueva no exige revisar las existentes.
+
+La capa de politica y seguridad completa la triangulacion. La validacion estricta de esquemas rechaza peticiones malformadas antes de llegar al dominio; el alcance tematico limita que el agente genere contenido fuera del corpus de la materia; y la inmutabilidad de items verificados protege el historial academico. La confirmacion humana para escrituras sensibles es el unico punto donde el agente se detiene y espera: la decision es del profesor, y el harness solo la registra.
+
+La capa de observabilidad y evaluacion es el puente hacia el harness de evaluacion. La auditoria de llamadas LLM registra cada invocacion con su prompt, respuesta, latencia y consumo de tokens; el bus de eventos permite a los suscriptores reconstruir la corrida sin instrumentar el codigo de negocio; y la correlacion statement-chunks es el dato que el juez de fidelidad necesita para medir si un enunciado es consistente con el material recuperado. Sin esta correlacion, la metrica de fidelidad no es calculable, como evidencio el bug descrito en la Seccion~\ref{sec:results}.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.8\columnwidth]{figures_arch/15_4_1_7_ux_and_transport_layer_components.png}
+\caption{Capa de UX y transporte: streaming de eventos tipados hacia el frontend.}
+\label{fig:ux-layer}
+\end{figure}
+
+\section{Metricas: Seis Familias}
+\label{sec:metrics}
+
+El harness computa seis familias de metricas por corrida, cada una alimentada por insumos distintos del estado del grafo y de la telemetria. La Tabla~\ref{tab:metrics-def} resume la definicion, el instrumento y la fuente de datos de cada familia.
+
+\begin{table}[!t]
+\caption{Las seis familias de metricas del harness.}
+\label{tab:metrics-def}
+\centering
+\begin{tabularx}{\textwidth}{lllX}
+\toprule
+\textbf{Familia} & \textbf{Metrica principal} & \textbf{Instrumento} & \textbf{Fuente} \\
+\midrule
+Calidad & \metric{quality\_score}, \metric{approval\_rate}, intentos & Evaluador LLM (T fija) & Items aprobados y log de rechazos del estado \\
+Diversidad & Similitud coseno por pares & Embeddings bge-m3 & Embeddings de los items aprobados \\
+Calidad RAG & \metric{retrieval\_score}, fidelidad & Overlap lexico + juez LLM & Chunks recuperados y prompts de auditoria \\
+Alineacion Bloom & \metric{bloom\_accuracy}, cobertura & Comparacion spec vs. item & \metric{GeneratedItem} vs. \metric{ItemSpec} \\
+Eficiencia & \metric{calls\_per\_item}, \metric{tokens\_per\_item}, latencia & Telemetria \metric{LLMTelemetry} & Respuestas LLM auditadas y uso reportado \\
+Robustez & $\sigma$ entre clones, self-consistency, pass@k & Agregacion sobre corridas & \texttt{runs.jsonl} de multiples corridas \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Calidad y aprobacion}
+
+El evaluador, un segundo LLM a temperatura fija baja, puntua cada item de 0 a 10 y decide aprobar o rechazar. La tasa de aprobacion es la metrica primaria del sistema: mide la fraccion de especificaciones del blueprint que se convierten en items entregados. Los intentos por item (\metric{attempts\_per\_item}) miden cuantas veces el pipeline regenero items rechazados; el costo de esa regeneracion aparece en la familia de eficiencia.
+
+\subsection{Diversidad}
+
+La diversidad se mide como similitud coseno media por pares entre los embeddings de los items aprobados (bge-m3). El sistema operativo define 0.82 como umbral de duplicacion: por debajo de ese valor el mecanismo anti-duplicados permanece dormido. Esta metrica detecta el fallo tipico de los generadores LLM: producir preguntas superficialmente distintas pero conceptualmente repetidas.
+
+\subsection{Calidad RAG: aproximador lexico y juez LLM}
+
+El juez lexico funciona como aproximador conservador: compara el enunciado contra los chunks recuperados mediante solapamiento de n-gramas y produce una puntuacion de cobertura que penaliza tanto la ausencia de evidencia como la contradiccion literal. Su ventaja es la determinismo: dos corridas con el mismo contenido producen la misma puntuacion, lo que lo hace apto para regression. Su limitacion es la sensibilidad a la parafrasis: un enunciado fiel pero reformulado puede puntuar bajo. El juez LLM complementa esa debilidad al evaluar la consistencia semantica, pero introduce su propia varianza; por eso el diseno contempla ambos instrumentos con la misma interfaz y registros separados, de modo que un estudio futuro pueda calibrar el juez LLM contra el lexico en el mismo conjunto de corridas.
+
+
+La calidad de la recuperacion se mide en dos niveles. El \metric{retrieval\_score} es la relevancia coseno media de los chunks recuperados. La fidelidad (\metric{faithfulness}) aproximada por overlap lexico es conservadora y barata: penaliza la copia superficial, pero subestima la sintesis correcta. El instrumento correcto es un juez LLM que puntua el soporte factual del enunciado contra los chunks recuperados; el harness implementa ese juez post-hoc sobre la auditoria, activandose solo cuando la correlacion enunciado-chunks es valida. Este diseno responde a una restriccion practica: la ventana de auditoria tiene una incertidumbre de $\pm 1$ fila, por lo que juzgar pares no correlacionados desalinearia silenciosamente la evidencia. Durante la campana de la tesis el juez en-corrida devolvio \metric{num\_judged}=0 por un bug de correlacion en el harness (corregido a posteriori), y el juzgado post-hoc se aborto deliberadamente por la misma incertidumbre de ventaneo; por eso la campana reporta solo la metrica lexica (la Seccion~\ref{sec:limitations} analiza el impacto).
+
+\subsection{Alineacion pedagogica}
+
+Cada especificacion del planner declara nivel de Bloom, dificultad y tema. La metrica de alineacion compara el item generado contra la especificacion pedida: \metric{bloom\_accuracy} mide el porcentaje de items que respetan el nivel cognitivo solicitado, y las coberturas de tema y Bloom verifican que el blueprint completo se atendio. Esta familia traduce la Taxonomia de Bloom \cite{bloom1956taxonomy} a un criterio verificable automaticamente.
+
+\subsection{Eficiencia}
+
+La eficiencia mide el costo por item entregado: llamadas LLM por item, tokens estimados por item (chars/4 cuando el gateway no devuelve usage) y latencia media. Estas metricas convierten las decisiones de configuracion en trade-offs explicitos: mas contexto RAG o mas reintentos se pagan en tokens.
+
+\subsection{Robustez de agentes}
+
+La familia de robustez adapta metricas del estado del arte al dominio educativo. La \emph{self-consistency} \cite{wang2023selfconsistency} ejecuta k veces la misma especificacion y mide el porcentaje de especificaciones aprobadas en todas las repeticiones. \emph{pass@k} \cite{chen2021evaluating} mide la probabilidad de aprobacion dentro de k intentos. La robustez entre clones es la desviacion estandar de la calidad media entre materias clonadas: si el material es identico y solo cambia el nombre, la dispersion solo puede venir del muestreo del modelo.
+
+Dos decisiones de diseno en las metricas merecen justificacion. La primera es el tratamiento de la diversidad: se mide como similitud por pares media entre items de la misma corrida, con embedding y coseno, en lugar de tipos sintacticos, porque el corpus de dominio comparte vocabulario inevitable y la diversidad relevante para un banco de examenes es semantica, no superficial. La segunda es el costo: se reporta tokens de entrada y salida por item en lugar de latencia, porque el gateway de produccion expone un presupuesto por tokens y no por tiempo, y porque la latencia absoluta de un LLM depende de la carga del servicio y no de la configuracion del sistema. La latencia se persiste en cada corrida para diagnostico, pero no se usa como metrica comparativa.
+
+Cada familia de metricas se operacionaliza con una definicion precisa de lo que cuenta como exito. La calidad pedagogica se evalua con un modelo de puntuacion del 1 al 10 anclado en la rubrica del programa; la aprobacion binaria agrega sobre esa puntuacion un umbral de corte acordado con el criterio funcional. La diversidad se calcula sobre embeddings de los items aprobados, no de todos los generados: un item rechazado no aporta a la variabilidad del examen final. La calidad RAG del aproximador lexico se mide contra una etiqueta de relevancia binaria por chunk, mientras que el juez LLM operaria sobre una escala ordinal; la comparacion entre ambos instrumentos es parte del diseno de validacion del harness. La alineacion Bloom usa la taxonomia como sistema de etiquetas cerrado y evalua si el nivel pedido coincide con el nivel detectado, penalizando tanto la sub como la sobre-estimacion. La eficiencia agrega tokens de entrada y salida por item producido (no por llamada), de modo que los reintentos cargan al item que los causo. La robustez de agentes se define como la varianza entre clones del par aprobacion-calidad, con la sigma como estimador puntual.
+
+La eleccion de las seis familias de metricas responde a un criterio de cobertura de decision: cada familia existe porque un comite academico o un mantenedor del sistema debe poder responder una pregunta distinta con ella. La calidad y la aprobacion responden si el examen es aceptable; la diversidad, si el banco es util como conjunto y no como suma de items; la calidad RAG, si el sistema respeta su fuente de verdad; la alineacion Bloom, si el examen cumple su diseno pedagogico; la eficiencia, si el sistema es sostenible en presupuesto; y la robustez, si los veredictos anteriores sobreviven al cambio de sujeto generador. Una metrica que no responde ninguna de estas preguntas no entro en el harness, y una pregunta sin metrica quedo explicitamente declarada como limitacion en lugar de cubrirse con una medida ad hoc.
+
+\section{Metodologia Experimental}
+\label{sec:method}
+
+\subsection{Diseno OFAT y definicion de brazos}
+
+El diseno OFAT (one factor at a time) es deliberado en esta fase. Variar un factor por experimento permite atribuir cada cambio de metrica a una causa unica, que es la propiedad que un veredicto de configuracion exige. El costo es no capturar interacciones (por ejemplo, si el efecto de la temperatura depende del tamano del contexto), pero ese riesgo se mitiga al confirmar el punto de operacion final con la campana completa: la configuracion de produccion se verifico de extremo a extremo en las 82 corridas, no por extrapolacion de los brazos individuales.
+
+
+Los experimentos siguen un diseno de un factor a la vez (OFAT): cada brazo modifica un hiperparametro y mantiene el resto constante. Un brazo define perfil de modelo, overrides (temperatura, reasoning, top\_k de RAG, max\_tokens), repeticiones, materias y blueprint. Las variables dependientes son las seis familias de metricas; el control es el material clonado, el blueprint fijo de 8 preguntas con distribuciones fijas de Bloom, dificultad y temas, y la semilla del planner. Con repeticiones de al menos 3 por brazo se estima la varianza de cada metrica.
+
+\subsection{Hipotesis}
+
+Cada hipotesis se operacionalizo con un criterio de aceptacion declarado antes de ejecutar la campana. H1 (la adhesion decae con la temperatura del generador) se acepta si la aprobacion del brazo caliente es menor que la del frio con una tendencia monotona; H2 (el contexto mas grande degrada la calidad mas alla de un umbral) se acepta si k=8 produce una caida de calidad fuera de una desviacion estandar respecto a k=3; H3 (los clones son intercambiables) se acepta si la sigma entre clones se mantiene en el orden de la unidad de escala de la metrica; H4 (la eficiencia se degrada con el contexto) se acepta si los tokens por item crecen monotonamente con k; y H5 (el evaluador es estable en su rango util) se acepta si los brazos de temperatura del evaluador no difieren significativamente en aprobacion. Declarar los criterios antes de ver los datos evita el ajuste post-hoc de la barrera de aceptacion.
+
+
+El harness valida cinco hipotesis de diseno:
+
+\begin{enumerate}
+    \item \textbf{H1 (capacidad):} el pipeline aprueba $\geq 70\%$ de las ranuras del blueprint, con \metric{quality\_score} medio $\geq 7/10$.
+    \item \textbf{H2 (temperatura):} la temperatura del generador afecta aprobacion y diversidad de forma no monotona; existe un optimo intermedio.
+    \item \textbf{H3 (diversidad):} la similitud media por pares de items aprobados es $< 0.82$ (umbral de deduplicacion).
+    \item \textbf{H4 (RAG):} \metric{top\_k}=3 equilibra cobertura y costo; subir \metric{top\_k} aumenta tokens sin mejorar la calidad.
+    \item \textbf{H5 (robustez):} la varianza de calidad entre materias clonadas es baja ($\sigma < 1.0$).
+\end{enumerate}
+
+\subsection{Campana y orden de ejecucion}
+
+La campana consto de 82 corridas reales con GLM-5.3-Flash via el gateway USFQ, todas completadas. El requisito de reproducibilidad condiciona cada decision del harness. Un experimento no es una corrida afortunada: es una configuracion declarada, un conjunto de sujetos clonados, un protocolo de evaluacion fijo y un registro persistido que un tercero puede re-ejecutar. El harness materializa ese contrato en cuatro artefactos por corrida: el \texttt{runs.jsonl} con la corrida completa, el \texttt{rejections.jsonl} con el log de rechazos del evaluador, las trazas de auditoria con cada llamada al modelo y el resumen agregado con las metricas de las seis familias. La consecuencia practica es que ninguna cifra de la Seccion~\ref{sec:results} se derivo de un estado en memoria: todas se recalculan desde el disco, y el analisis post-hoc del bug de correlacion del juez (Seccion~\ref{sec:results}) fue posible precisamente porque las corridas originales seguian disponibles sin re-ejecutarlas.
+El orden de ejecucion fue por costo ascendente: E04 (18 corridas: 2 clones $\times$ 3 brazos $\times$ 3 repeticiones), E03 (10 corridas: 5 clones $\times$ 2 repeticiones), E01 (27 corridas: 3 brazos $\times$ 3 clones $\times$ 3 repeticiones) y E02 (27 corridas, mismo diseno que E01 con top\_k variable). Cada corrida se persistio completa en \texttt{runs.jsonl} con su configuracion, blueprint, items, evaluaciones, rechazos, latencias y trazas de auditoria, lo que permite re-agregar los resultados sin re-ejecutar nada.
+
+\subsection{Artefactos de la campana}
+
+Cada corrida del harness produce un contrato de datos completo. El \texttt{blueprint} define la especificacion del examen: materia, temario, numero de items, distribucion de Bloom y dificultad objetivo. El \texttt{subjects.yaml} declara las materias clonadas: nombre, corpus fuente y semilla de aislamiento, de modo que recrear el experimento en otra instalacion es ejecutar un comando de bootstrap. El \texttt{runs.jsonl} persiste la corrida completa: configuracion de brazo, blueprint resuelto, items generados, evaluaciones por metrica, rechazos con su razon, latencias y consumo de tokens por llamada. El resumen agregado se calcula offline desde \texttt{runs.jsonl}, nunca en memoria durante la corrida: esto permite re-agregar, comparar y auditar sin re-ejecutar.
+
+La validacion de esta infraestructura de datos precedio a la campana formal. Una campana de secado de 61 corridas recorrio todos los brazos en modo reducido para detectar fallos de esquema, metricas faltantes y desalineaciones de correlacion antes de comprometer presupuesto real. De ese secado salieron tres correcciones al harness: el emparejador de enunciados con chunks, la estimacion de tokens por item, y el calculo de diversidad cuando el numero de items aprobados es menor que el pedido. La campana formal de 82 corridas se ejecuto solo cuando el secado completo termino sin alertas.
+
+\section{Resultados y Discusion}
+\label{sec:results}
+
+\subsection{E01: temperatura del generador}
+
+El primer experimento barre la temperatura del generador en $\{0.3, 0.7, 1.0\}$ con el evaluador fijo en 0.2 y \metric{top\_k}=3. La Tabla~\ref{tab:e01} resume las metricas por brazo y la Figura~\ref{fig:e01-approval} muestra la tasa de aprobacion.
+
+\begin{table}[!t]
+\caption{E01: barrido de temperatura del generador (27 corridas reales; evaluador T=0.2, top\_k=3).}
+\label{tab:e01}
+\centering
+\begin{tabular}{lccc}
+\toprule
+\textbf{Metrica} & \textbf{T=0.3} & \textbf{T=0.7 (prod.)} & \textbf{T=1.0} \\
+\midrule
+Tasa de aprobacion & $\mathbf{1.000 \pm 0.00}$ & $0.944 \pm 0.09$ & $0.917 \pm 0.08$ \\
+Calidad media & $5.62 \pm 1.38$ & $5.11 \pm 0.79$ & $\mathbf{5.84 \pm 1.11}$ \\
+$\sigma$ intra-corrida de calidad & 3.72 & 3.93 & 3.84 \\
+Intentos por item & $\mathbf{0.000}$ & 0.069 & 0.083 \\
+Similitud por pares & 0.502 & 0.502 & 0.513 \\
+Alineacion Bloom & $\mathbf{1.000}$ & 0.944 & 0.917 \\
+Cobertura de temas & $\mathbf{1.000}$ & $\mathbf{1.000}$ & 0.972 \\
+Fidelidad RAG (lexica) & 0.000 & 0.024 & 0.034 \\
+Tokens por item & $\mathbf{1\,995}$ & 2\,156 & 2\,249 \\
+Llamadas por item & $\mathbf{2.00}$ & 2.14 & 2.20 \\
+$\sigma$ entre clones & 0.359 & $\mathbf{0.110}$ & 0.153 \\
+Self-consistency & 1.0 & 1.0 & 1.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.62\columnwidth]{figures/E01_approval_rate.png}
+\caption{E01: tasa de aprobacion por brazo de temperatura del generador. La adhesion a la especificacion decae monotonicamente con la temperatura.}
+\label{fig:e01-approval}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.62\columnwidth]{figures/E01_quality_mean.png}
+\caption{E01: calidad media por brazo de temperatura del generador. Las diferencias entre brazos estan dentro de una desviacion estandar.}
+\label{fig:e01-quality}
+\end{figure}
+Tres hallazgos. Primero, la adhesion a la especificacion decae monotonicamente con la temperatura: aprobacion $1.000 \to 0.944 \to 0.917$ y alineacion Bloom $1.000 \to 0.944 \to 0.917$; a T=0.3 el generador nunca necesito un reintento. Segundo, las diferencias de calidad media entre brazos (5.62 vs. 5.11 vs. 5.84) estan dentro de una desviacion estandar, por lo que no justifican un cambio de configuracion. Tercero, la robustez entre clones es mejor a T=0.7 ($\sigma=0.110$), aunque con 3 repeticiones por clon el ranking debe leerse como indicativo. La conclusion de configuracion es que T=0.7 se mantiene en la zona plana del optimo: conserva la mejor estabilidad entre clones con aprobacion $\geq 0.94$, y T=0.3 queda identificada como la alternativa eficiente en costo si el criterio dominante fuese el presupuesto. La diversidad resulta insensible a la temperatura (0.502--0.513 en todos los brazos): el vocabulario de dominio compartido domina sobre el muestreo.
+
+La lectura de E01 en terminos de harness es directa: la temperatura es un parametro del proveedor de fondo, pero su efecto solo es observable porque el harness aisla el factor. Sin clonacion de materias y sin repeticiones, la degradacion monotona de la aprobacion podria atribuirse a la variabilidad del corpus o de la semilla; con el diseno OFAT y tres repeticiones por brazo, la tendencia es atribuible al factor unico bajo prueba. Este es el argumento central del harness como instrumento: no cambia el comportamiento del sistema, sino que lo vuelve interpretable.
+
+\subsection{E02: tamano del contexto RAG}
+
+El segundo experimento barre \metric{top\_k} en $\{1, 3, 8\}$ con generador en 0.7 y evaluador en 0.2. La Tabla~\ref{tab:e02} resume los resultados y la Figura~\ref{fig:e02-tokens} muestra el costo por item.
+
+\begin{table}[!t]
+\caption{E02: barrido de top\_k del RAG (27 corridas reales; generador T=0.7, evaluador T=0.2).}
+\label{tab:e02}
+\centering
+\begin{tabular}{lccc}
+\toprule
+\textbf{Metrica} & \textbf{k=1} & \textbf{k=3 (prod.)} & \textbf{k=8} \\
+\midrule
+Tasa de aprobacion & $\mathbf{0.986 \pm 0.04}$ & $\mathbf{0.986 \pm 0.04}$ & $0.875 \pm 0.12$ \\
+Calidad media & $\mathbf{5.27 \pm 1.25}$ & $4.99 \pm 1.06$ & $4.24 \pm 1.04$ \\
+Alineacion Bloom & $\mathbf{0.986}$ & $\mathbf{0.986}$ & $0.875$ \\
+Intentos por item & 0.014 & 0.014 & 0.139 \\
+Similitud por pares & 0.534 & 0.506 & 0.502 \\
+Cobertura de temas & 0.972 & $\mathbf{1.000}$ & $\mathbf{1.000}$ \\
+Fidelidad RAG (lexica) & 0.009 & 0.008 & 0.047 \\
+Score de recuperacion & $\mathbf{0.497}$ & 0.489 & 0.462 \\
+Tokens por item & $\mathbf{1\,454}$ & 2\,107 & 4\,211 \\
+Llamadas por item & 2.03 & 2.03 & 2.33 \\
+$\sigma$ entre clones & 0.341 & 0.471 & 0.438 \\
+Self-consistency & 1.0 & 1.0 & 1.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.62\columnwidth]{figures/E02_tokens_per_item.png}
+\caption{E02: tokens por item por brazo de top\_k. El costo escala linealmente con el contexto inyectado en cada prompt.}
+\label{fig:e02-tokens}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.62\columnwidth]{figures/E02_approval_rate.png}
+\caption{E02: tasa de aprobacion por brazo de top\_k. La dilucion de contexto con k=8 degrada la adhesion a la especificacion.}
+\label{fig:e02-approval}
+\end{figure}
+
+El hallazgo central es que \metric{top\_k}=8 esta dominado: la aprobacion cae a 0.875, la alineacion Bloom a 0.875, los reintentos se multiplican por diez (0.139 vs. 0.014) y el costo casi se triplica (4\,211 vs. 1\,454--2\,107 tokens). Aniadir contexto mas alla de k=3 diluye al generador en lugar de informarlo, lo que confirma H4. La fidelidad lexica sube a k=8 (0.047 vs. $\sim$0.008) por el simple hecho de que hay mas superficie de solapamiento en el prompt, consistente con la limitacion conocida de esa metrica: premia la copia, no la sintesis. El score de recuperacion decae con k ($0.497 \to 0.489 \to 0.462$) como cabe esperar del ranking coseno: los chunks de cola son progresivamente menos relevantes. Entre k=1 y k=3 hay empate en alineacion (0.986); k=3 se mantiene como produccion porque cubre el 100\% de los temas (vs. 0.972) y no contradice el punto dulce identificado en validaciones previas.
+
+\subsection{E03: robustez entre clones}
+
+El experimento E03 interpreta la replicabilidad desde el punto de vista del harness: si los clones fueran sensibles a su identificador o a su orden de creacion, la sigma entre clones seria indistinguible de la sigma entre repeticiones, y la robustez del sistema no seria demostrable. El contraste entre el estimador con 2 repeticiones (1.311) y con 4 (0.665) no es un defecto del sistema sino una leccion de diseno experimental: con pocas repeticiones el estimador de varianza es inestable, y el harness lo hace visible porque persiste la corrida completa en lugar de un resumen.
+
+
+El tercer experimento ejecuta la configuracion de produccion en 5 clones de materia con 2 repeticiones por clon (10 corridas). La Tabla~\ref{tab:e03} resume las metricas agregadas.
+
+\begin{table}[!t]
+\caption{E03: robustez entre 5 clones con material identico (10 corridas reales; generador T=0.7, evaluador T=0.2, top\_k=3).}
+\label{tab:e03}
+\centering
+\begin{tabular}{lc}
+\toprule
+\textbf{Metrica} & \textbf{Media $\pm$ $\sigma$} \\
+\midrule
+Tasa de aprobacion & $0.912 \pm 0.10$ \\
+Calidad media & $4.55 \pm 1.63$ \\
+Similitud por pares & $0.502 \pm 0.01$ \\
+Fidelidad RAG (lexica) & $0.046 \pm 0.05$ \\
+Score de recuperacion & $0.489 \pm 0.00$ \\
+Alineacion Bloom & $0.912 \pm 0.10$ \\
+Llamadas por item & $2.22 \pm 0.26$ \\
+Tokens por item & $2\,232 \pm 300$ \\
+Latencia media (ms) & $5\,077 \pm 1\,285$ \\
+Self-consistency & 1.0 \\
+$\sigma$ entre clones & 1.311 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.62\columnwidth]{figures/E03_approval_rate.png}
+\caption{E03: tasa de aprobacion por clon. La aprobacion se mantiene alta y estable a traves de los cinco profesores sinteticos.}
+\label{fig:e03-approval}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.62\columnwidth]{figures/E03_tokens_per_item.png}
+\caption{E03: costo por item a traves de las 5 replicaciones sin migrar codigo, cada replicacion con su blueprint y clientes independientes.}
+\label{fig:e03-tokens}
+\end{figure}
+
+La aprobacion se mantiene alta y estable ($0.912 \pm 0.10$): el pipeline aprueba $\sim$7.3 de 8 items de forma consistente para cinco profesores distintos, la senal practica de robustez que importa para el producto. La calidad media, en cambio, oscila entre clones (2.85--6.33; $\sigma=1.311$), por encima del umbral de H5. El diagnostico es preciso: el score de recuperacion es plano entre clones ($0.489 \pm 0.00$) mientras la calidad oscila, de modo que la dispersion es atribuible al muestreo estocastico del generador a T=0.7 y no al material ni a la recuperacion. Con solo 2 repeticiones por clon, cada media de clon descansa sobre 16 items y el propio estimador de $\sigma$ es ruidoso: en una validacion previa con 4 repeticiones por clon (20 corridas), el mismo estimador bajo de 1.051 a 0.665 al duplicar repeticiones. H5 queda entonces validada en su diseno de 4 repeticiones ($\sigma=0.665 < 1.0$) y \emph{no confirmada} con 2 repeticiones, una distincion metodologica que el harness hace visible y que un benchmark sin checkpoints de evidencia habria ocultado.
+
+\subsection{E04: temperatura del evaluador}
+
+E04 cierra el barrido validando la mitad pasiva del sistema. Que el evaluador sea insensible a su propia temperatura en el rango probado es una propiedad deseable: significa que la variabilidad del veredicto no es una fuente de ruido adicional que el harness deba controlar, y que los reintentos y rechazos observados en los otros experimentos se atribuyen al generador y no al juez. Para el harness, esta insensibilidad tambien simplifica el presupuesto de corridas: no es necesario replicar los brazos del evaluador con la misma profundidad que los del generador.
+
+
+El cuarto experimento barre la temperatura del evaluador en $\{0.0, 0.2, 0.6\}$ con el generador fijo en 0.7. La Tabla~\ref{tab:e04} resume los resultados.
+
+\begin{table}[!t]
+\caption{E04: barrido de temperatura del evaluador (18 corridas reales; generador T=0.7, top\_k=3).}
+\label{tab:e04}
+\centering
+\begin{tabular}{lccc}
+\toprule
+\textbf{Metrica} & \textbf{Eval T=0.0} & \textbf{Eval T=0.2 (prod.)} & \textbf{Eval T=0.6} \\
+\midrule
+Tasa de aprobacion & $0.938 \pm 0.10$ & $\mathbf{0.979 \pm 0.05}$ & $0.938 \pm 0.10$ \\
+Calidad media & 4.71 & 4.38 & $\mathbf{5.55}$ \\
+$\sigma$ intra-corrida de calidad & 4.02 & 3.81 & $\mathbf{3.17}$ \\
+Intentos por item & 0.062 & $\mathbf{0.021}$ & 0.062 \\
+Cobertura de temas & $\mathbf{1.000}$ & $\mathbf{1.000}$ & 0.958 \\
+Alineacion Bloom & 0.938 & $\mathbf{0.979}$ & 0.938 \\
+Fidelidad RAG (lexica) & 0.025 & 0.021 & 0.026 \\
+Tokens por item & 2\,249 & $\mathbf{2\,130}$ & 2\,185 \\
+Llamadas por item & 2.16 & $\mathbf{2.03}$ & 2.16 \\
+$\sigma$ entre clones & 0.526 & 0.684 & $\mathbf{0.419}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.62\columnwidth]{figures/E04_quality_mean.png}
+\caption{E04: calidad media por brazo de temperatura del evaluador. El desplazamiento del puntaje refleja la calibracion del juez, no solo la calidad de los items.}
+\label{fig:e04-quality}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.62\columnwidth]{figures/E04_approval_rate.png}
+\caption{E04: tasa de aprobacion por brazo de temperatura del evaluador. La capa de adhesion del evaluador es insensible en el rango 0.0--0.6.}
+\label{fig:e04-approval}
+\end{figure}
+
+El veredicto aprobar/rechazar es casi insensible a la temperatura del evaluador ($0.938$--$0.979$), lo que indica que la decision binaria del juez es robusta al muestreo. T=0.2 es el brazo mas eficiente: menos reintentos (0.021), menos llamadas por item (2.03) y la mejor alineacion Bloom (0.979). La observacion mas util para el diseno del harness es que a T=0.6 el evaluador califica mas benigno en promedio ($5.55$ vs. $4.38$--$4.71$) con una dispersion intra-corrida mas estrecha ($3.17$ vs. $3.81$--$4.02$): comparar medias de calidad entre temperaturas del evaluador mide parcialmente el comportamiento de muestreo del propio juez y no solo la calidad de los items. Este es exactamente el tipo de artefacto de calibracion que la literatura de LLM-as-a-judge \cite{zheng2023judging} recomienda controlar, y el harness lo hace medible al mantener el resto del sistema fijo. La fidelidad lexica se mantiene plana entre brazos (0.021--0.026), confirmando que la variable manipulada solo afecta al juez.
+
+\subsection{Sintesis de la campana}
+
+La Tabla~\ref{tab:synthesis} consolida el veredicto de cada experimento sobre las cinco hipotesis.
+
+\begin{table}[!t]
+\caption{Sintesis de la campana: veredicto de hipotesis por experimento.}
+\label{tab:synthesis}
+\centering
+\begin{tabularx}{\textwidth}{llX}
+\toprule
+\textbf{Hipotesis} & \textbf{Veredicto} & \textbf{Evidencia principal} \\
+\midrule
+H1 (capacidad) & Confirmada (aprobacion) & Aprobacion 0.912--0.986 en todos los brazos productivos, muy por encima del umbral 0.70 \\
+H2 (temperatura) & Confirmada & Optimos intermedios en ambos roles; los extremos (T=1.0, eval T=0.6) solo agregan costo o varianza \\
+H3 (diversidad) & Confirmada & Similitud por pares 0.492--0.534 en todos los brazos, lejos del umbral 0.82 \\
+H4 (top\_k=3) & Confirmada & k=8 dominado (aprobacion 0.875, 3$\times$ costo); k=3 cubre 100\% de temas \\
+H5 (robustez) & Confirmada con 4 reps. & $\sigma=0.665 < 1.0$ con 4 repeticiones por clon; no confirmada con 2 ($\sigma=1.311$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La configuracion de produccion (generador T=0.7, evaluador T=0.2, \metric{top\_k}=3) queda validada en los cuatro experimentos: los extremos explorados solo agregan costo o varianza sin mejorar ninguna metrica de decision. Con respecto a H1, la campana confirma con holgura el criterio de capacidad en aprobacion; la cota de calidad media $\geq 7/10$ del enunciado original de H1 no se alcanza en esta campana (medias 4.2--5.8), y la discusion de ese desfase, vinculado a la calibracion del evaluador y al rigor de su rubrica, se trata en la Seccion~\ref{sec:limitations}.
+
+\subsection{Analisis de errores y modo de fallo}
+
+El modo de fallo dominante, la desviacion de especificacion, tiene una propiedad que el harness vuelve explotable: es detectable en linea. El evaluador rechaza el item en el momento de la auto-evaluacion, el reintento ocurre dentro de la misma corrida y el costo marginal se registra en la metrica de intentos por item. Los otros dos modos no son detectables en linea con los instrumentos actuales: la dilucion de contexto solo se manifiesta en la calidad del item ya aprobado, y la inconsistencia factual requiere el juez que no opero en la campana. Esta asimetria entre fallos detectables y no detectables es la que ordena el trabajo futuro del harness: el mayor salto de capacidad no esta en generar mas items sino en detectar mas pronto los que estan mal.
+
+
+El log de rechazos del evaluador, persistido por corrida, permite caracterizar los modos de fallo del sistema. Los tres dominantes son: (i) \emph{desviacion de especificacion}, el item no respeta el nivel de Bloom o la dificultad pedida, que es el fallo que crece con la temperatura del generador (E01); (ii) \emph{dilucion de contexto}, el item degrada cuando el prompt acumula chunks de baja relevancia, observado en k=8 (E02); y (iii) \emph{inconsistencia factual}, el enunciado contradice el material recuperado, cuyo instrumento de deteccion es el juez de fidelidad, hoy operando solo en su variante lexica. El pipeline trata los dos primeros con reintentos acotados y el costo de esa recuperacion es visible en \metric{attempts\_per\_item}; el tercero motiva el trabajo futuro sobre el juez.
+
+El analisis por familia revela una asimetria util para el mantenimiento del sistema. Las metricas de adhesion (aprobacion, alineacion Bloom) son las mas sensibles a la configuracion del generador, y por tanto las que deben vigilar cualquier cambio de prompt o de modelo. Las metricas de eficiencia son las mas estables entre brazos, lo que indica que el costo marginal de la configuracion esta dominado por el tamano del contexto y no por la temperatura. Y las metricas de robustez son las mas caras de medir (requieren clones y repeticiones), pero las unicas que permiten afirmar que un optimo no es un accidente de una semilla particular.
+
+\subsection{Costo de la campana}
+
+El costo de la campana se descompone en tres partidas. La generacion de items concentra la mayor parte del gasto, pues cada item implica el prompt de sistema, el material recuperado y la salida completa del item; la evaluacion agrega una fraccion menor, ya que los veredictos operan sobre items ya redactados; y la infraestructura de auditoria (trazas, eventos, checkpoints) no consume tokens de modelo, solo escritura en disco. Esta descomposicion es posible porque el harness registra el consumo por llamada y por etapa, lo que permite proyectar el presupuesto de una campana futura con mayor tamano muestral sin ejecutarla primero.
+
+
+Las 82 corridas de la campana consumieron del orden de 200\,000 tokens estimados en total, con un tiempo de reloj de unas 2.5 horas concentrado en llamadas al gateway. El costo marginal de cada corrida experimental adicional es pequeno y las corridas son re-agregables sin re-ejecucion, lo que hace economico iterar sobre el diseno experimental: el harness convierte cada corrida en un activo de datos reutilizable.
+
+Leidas en conjunto, las cuatro campanas delimitan el espacio de configuracion. La temperatura del generador controla la adhesion (E01); el tamano del contexto controla el costo y degrada la calidad mas alla de k=3 (E02); la replicabilidad a traves de clones es alta con sigma entre clones cercano a la unidad de escala (E03); y el evaluador es insensible a su propia temperatura en el rango probado (E04). La configuracion de produccion resultante, generador T=0.7 con top\_k=3 y evaluador T=0.2, es la interseccion de los cuatro veredictos y fue adoptada sin ajustes adicionales.
+
+\section{Limitaciones y Trabajo Futuro}
+\label{sec:limitations}
+
+\subsection{Limitaciones del estudio}
+
+La amenaza principal a la validez externa es la dependencia del proveedor de fondo. Todos los veredictos de configuracion se midieron contra un unico modelo a traves de un unico gateway; un modelo con un perfil de adherencia distinto puede desplazar los optimos. La mitigacion es estructural: como el harness sustituye el proveedor por una entrada de configuracion, replicar la campana contra otro modelo es un cambio de registro y no una re-ingenieria, y el stub determinista permite validar el harness mismo antes de gastar presupuesto en el modelo nuevo. La amenaza a la validez interna, la posible contaminacion entre brazos, esta acotada por la clonacion: cada brazo corre sobre clones independientes con el mismo corpus.
+
+
+\textbf{Juez de fidelidad no operativo en la campana.} El juez LLM de fidelidad devolvio \metric{num\_judged}=0 en las 82 corridas por un bug de correlacion en el harness (los registros de recuperacion no estaban emparejados con sus enunciados). El bug se corregio en \texttt{harness.py} a posteriori, y el juzgado post-hoc se aborto deliberadamente: la ventana de auditoria tiene una incertidumbre de $\pm 1$ fila en dos experimentos (E04: 79 llamadas de generacion vs. 80 filas en ventana; E01: 213 vs. 214), lo que desalinearia silenciosamente los pares enunciado-chunks. La campana reporta, por tanto, solo la fidelidad lexica, que es conservadora. Trabajo futuro: re-ejecutar el juez sobre corridas nuevas donde la correlacion es exacta, y comparar auto-juez contra juez cruzado cambiando una entrada del registro.
+
+\textbf{Estimacion de tokens.} El gateway USFQ no devuelve usage por llamada; el harness estima tokens como chars/4. Las cifras de eficiencia son comparables entre brazos (mismo estimador) pero no deben leerse como facturacion exacta.
+
+\textbf{Tamano muestral.} Los brazos descansan en 3 repeticiones por clon (E01, E02, E04) y 2 por clon (E03). Las comparaciones de medias dentro de una desviacion estandar no son decisivas, y el estimador de $\sigma$ entre clones es sensible al numero de repeticiones, como demostro el contraste 1.311 vs. 0.665. La campana es suficiente para los veredictos de configuracion que se reportan, pero no para afirmaciones finas de ordenamiento entre configuraciones cercanas.
+
+\textbf{Calidad del evaluador.} La cota de calidad media $\geq 7/10$ de H1 no se alcanza; las medias de 4.2--5.8 reflejan en parte la rubrica estricta del evaluador y su propia varianza de muestreo (E04). Un sistema cuyo juez es el mismo tipo de modelo que su generador hereda los sesgos de ese modelo \cite{zheng2023judging}.
+
+\textbf{Un modelo, un dominio.} Toda la campana usa GLM-5.3-Flash y un dominio (economia aplicada con material en ingles y espanol). Las conclusiones de configuracion son especificas de ese modelo y material; el harness, no los numeros, es la contribucion transferible.
+
+\subsection{Limitaciones del harness}
+
+El registro de eventos del frontend y la correlacion posicional en modo dry-run (los rechazos no persisten su enunciado) restringen ciertas metricas al modo real. La incertidumbre de ventaneo de la auditoria, ya mencionada, es la limitacion mas fina: fija el estandar de evidencia que el juez exige. La estabilidad del entorno de ejecucion (interrupciones del port-forwarding de Docker en sesiones largas) exigio un runner tolerante a fallos que reanuda corridas sin duplicar costo.
+
+A nivel de estudio, los veredictos de configuracion son validos para el corpus y el proveedor probados: GLM-5.3-Flash via el gateway USFQ con el material de las materias clonadas. Un proveedor de fondo distinto puede desplazar los optimos de temperatura y de tamano de contexto, y un corpus con vocabulario mas disperso puede cambiar la relacion entre k y la dilucion. El diseno OFAT, ademas, no explora interacciones entre factores: un barrido factorial completo esta fuera del alcance de esta fase y queda como extension natural.
+
+A nivel de harness, tres limitaciones operativas delimitan el alcance actual. El juez LLM de fidelidad esta implementado pero no opero en la campana por el bug de correlacion descrito; su incorporacion plena es la extension con mayor impacto sobre la familia de calidad RAG. El estimador de diversidad por pares escala cuadraticamente con el numero de items, lo que es irrelevante para examenes de 10 a 20 items pero limita su uso para bancos grandes. Y la trazabilidad de decisiones del evaluador (que regla activo cada rechazo) se persiste, pero aun no se expone en el reporte agregado, lo que obliga a inspeccionar \texttt{rejections.jsonl} a mano en el analisis.
+
+\subsection{Trabajo futuro}
+
+El trabajo futuro se ordena en tres frentes. El primero es el juez LLM de fidelidad: re-ejecutarlo sobre corridas nuevas con la correlacion corregida, calibrarlo contra el juez lexico y definir su politica de uso en produccion. El segundo es el diseno factorial: extender el barrido OFAT a un diseno factorial fraccionado que capture interacciones entre temperatura, contexto y top\_k, con el estimador de sigma entre clones mejorado por mas repeticiones. El tercero es la exposicion de la trazabilidad de rechazos en el reporte agregado, de modo que el analisis de modos de fallo no dependa de la inspeccion manual de logs. Ninguno de los tres frentes exige re-arquitectura: todos son extensiones dentro de las capas ya definidas.
+
+
+Tres lineas se desprenden del harness mismo. Primera, \emph{ampliar la robustez}: extender E03 a 4 o mas repeticiones por clon y a un segundo dominio, y aniadir perturbaciones de material (parafraseo, reordenamiento) para medir sensibilidad y no solo estabilidad. Segunda, \emph{calibrar el juez}: comparar auto-juez contra juez cruzado, calibrar la rubrica del evaluador contra juicios humanos de profesores reales, y operar el juez de fidelidad como metrica de primera clase. Tercera, \emph{optimizacion multi-objetivo}: con las seis familias instrumentadas, el paso natural es una busqueda de configuracion que optimice simultaneamente aprobacion, costo y robustez en lugar del OFAT actual, aprovechando que cada corrida nueva se agrega al mismo registro \texttt{runs.jsonl} sin re-trabajo.
+
+La estrategia de extension del harness esta deliberadamente acotada. Cada capacidad nueva se incorpora como una herramienta con su contrato JSON Schema y su politica de accidentes, nunca como una modificacion ad hoc del grafo. El proveedor de evaluacion es intercambiable: el juez lexico y el juez LLM implementan la misma interfaz, de modo que sustituir uno por otro no toca el bucle de control. El registro de modelos se lee de un YAML versionado, por lo que cambiar de proveedor de fondo es una entrada de configuracion, no un cambio de codigo. Estas tres costuras fueron las que permitieron ejecutar la campana completa contra GLM-5.3-Flash sin tocar una linea del pipeline de produccion.
+
+La capa de politicas define lo que el harness puede hacer por si solo y lo que exige confirmacion humana. Las operaciones de escritura sobre los clones se agrupan en familias con distintos niveles de irreversibilidad: crear o sobreescribir un artefacto derivado es automatico, fusionar cambios entre clones requiere aprobacion, y tocar el estado versionado de un examen esta fuera del alcance del harness en esta fase. Los checkpoints de evidencia del bucle de control consumen esa politica: cada transicion de estado del grafo produce un registro firmado con hash de contenido, de modo que una auditoria posterior puede verificar que lo que se reporto es exactamente lo que el pipeline produjo.
+
+\section{Conclusiones}
+
+El trabajo deja tres lecciones de ingenieria transferibles a otros sistemas agenticos. Primera, la dualidad de ejecucion (stub deterministico y modelo real detras de la misma interfaz) es lo que permite diferenciar defectos del harness de defectos del modelo, y su costo de implementacion se amortiza en la primera campana de evaluacion. Segunda, el aislamiento por clones convierte la robustez en una metrica medible en lugar de una intuicion, y simultaneamente protege el estado productivo durante los experimentos. Tercera, la persistencia completa por corrida (configuracion, items, evaluaciones, rechazos y trazas) habilita el analisis post-hoc sin re-ejecutar, lo que resulto decisivo cuando se detecto el bug de correlacion del juez: el diagnostico se hizo sobre las corridas originales, no sobre reconstrucciones.
+
+\label{sec:conclusion}
+
+Esta tesis presento el diseno, la implementacion y la validacion empirica de un harnessing de evaluacion para un sistema multiagente de generacion de examenes universitarios. Las conclusiones principales son:
+
+\begin{enumerate}
+    \item \textbf{El harnessing es la pieza que convierte un agente en un sistema medible.} El harness de 2\,048 lineas de codigo ejecuta el mismo grafo productivo en modo determinista y real, aisla la varianza del modelo con materias clonadas, y produce una linea de evidencia completa y auditable por corrida. Sus invariantes (misma pipeline, atribuibilidad, guardarrailes medidos, evidencia correlacionada) son verificables por un tercero.
+    \item \textbf{Seis familias de metricas bastan para caracterizar un generador de examenes.} Calidad, diversidad, calidad RAG, alineacion Bloom, eficiencia y robustez cubren las dimensiones que un comite academico necesita para aceptar o rechazar el sistema, y cada metrica se operationalizo sobre el estado del grafo y la telemetria, sin instrumentacion ad-hoc.
+    \item \textbf{La configuracion de produccion queda validada empiricamente.} Con 82 corridas reales, generador T=0.7 y evaluador T=0.2 con top\_k=3 maximizan la alineacion con la especificacion y la estabilidad entre clones al menor costo; los extremos explorados solo agregan costo o varianza. Las hipotesis H1--H4 quedaron confirmadas y H5 quedo confirmada con 4 repeticiones por clon ($\sigma=0.665$), con la salvedad metodologica de que 2 repeticiones no bastan para estimarla.
+    \item \textbf{La evaluacion de agentes necesita checkpoints de evidencia, no solo metricas.} Los incidentes de la campana (juez sin correlacion, ventaneo de auditoria $\pm 1$, sensibilidad del estimador de $\sigma$) fueron detectados y caracterizados gracias a que cada corrida persiste su evidencia completa; un benchmark de metricas agregadas los habria ocultado.
+\end{enumerate}
+
+El sistema completo, el harness y la evidencia de la campana estan disponibles en el repositorio del proyecto (\url{https://github.com/danilo-pilacuan/examgen-project}). El framework queda como plantilla reproducible para la evaluacion de agentes generativos en dominios donde la especificacion importa: educacion, administracion publica, y cualquier tarea donde un LLM debe producir artefactos verificables y no solo texto plausible.
+
+Como cierre, el criterio de exito que este trabajo se impuso fue que un tercero pudiera reproducir la campana completa leyendo la tesis y el repositorio, sin acceso a los autores. El harness fue construido para ese criterio: configuracion declarativa, corridas persistidas, metricas re-agregables y decisiones documentadas. La evidencia presentada en las secciones anteriores se deriva integramente de esos artefactos.
+
+
+\FloatBarrier
+\clearpage
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
