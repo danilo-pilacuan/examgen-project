@@ -1,0 +1,17 @@
+flowchart TD
+    input["Experiment definition<br/>arm, repeat, subject clone, blueprint"] --> setup["Setup checkpoint<br/>load profile + overrides"]
+    setup --> mode{"Execution mode"}
+    mode -->|"dry_run"| deterministic["Stub LLM + StubEmbedder<br/>deterministic, no gateway cost"]
+    mode -->|"real"| external["Gateway + real embedder<br/>production-like behavior"]
+    deterministic --> execute["Invoke same LangGraph pipeline"]
+    external --> execute
+    execute --> call_trace["Per-call trace<br/>node, latency, chars, usage"]
+    execute --> state_trace["State digest<br/>approved, rejected, retries,<br/>chunks, total calls"]
+    execute --> retrieval_trace["Retrieval trace<br/>chunks correlated to statement"]
+    call_trace --> metrics["Metric computation"]
+    state_trace --> metrics
+    retrieval_trace --> judge["Faithfulness judge<br/>only with correlated pairs"]
+    metrics --> record["Append complete runs.jsonl record"]
+    judge --> record
+    record --> report["Aggregate / report / FINDINGS"]
+    report --> decision["Research decision<br/>claim, limitation, or next run"]

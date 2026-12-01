@@ -1,0 +1,6 @@
+Model Registry Architecture:
+- Central YAML configuration file
+- Supports multiple providers (OpenAI-compatible APIs)
+- Each entry includes: logical name, provider, base URL, API key env var, model ID, mode (real/stub)
+- Enables seamless switching between providers
+- Facilitates reproducible experiments

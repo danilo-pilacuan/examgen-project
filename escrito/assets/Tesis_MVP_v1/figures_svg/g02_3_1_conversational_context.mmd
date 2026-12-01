@@ -1,0 +1,20 @@
+flowchart TD
+    start([User turn]) --> assistant["assistant node<br/>LLM + system prompt"]
+    assistant --> decision{"Tool calls?"}
+    decision -->|"no"| response["Assistant response"]
+    decision -->|"yes"| harness["Agent harness<br/>tool loop + policy boundary"]
+    harness --> tools["tools node"]
+    tools --> validate["Pydantic args schemas<br/>topic guardrail"]
+    validate --> catalog{"Tool capability"}
+    catalog -->|"read"| read["Read tools"]
+    catalog -->|"write"| write["Write tools"]
+    catalog -->|"artifact"| artifact["Artifact tools"]
+    read --> result["Tool result + typed event"]
+    write --> confirmation["Human confirmation policy<br/>prompt contract for writes"]
+    confirmation --> result
+    artifact --> result
+    result --> assistant
+    assistant -.-> checkpoint[("Postgres checkpointer<br/>thread history + pending state")]
+    tools -.-> events["Typed agent events<br/>EventBus"]
+    events --> stream["exam-app SSE / WS"]
+    stream --> ui["Chat UI + tool activity"]

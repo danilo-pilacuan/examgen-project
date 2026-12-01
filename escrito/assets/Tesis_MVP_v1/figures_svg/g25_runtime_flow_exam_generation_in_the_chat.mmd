@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant U as Professor (chat)
+    participant C as Conversational agent
+    participant P as Exam pipeline
+    participant D as Postgres + pgvector
+    participant L as LLM gateway
+    participant X as LaTeX compiler
+    participant O as Output volume
+
+    U->>C: Requests exam (name and versions confirmed)
+    C->>P: generate_exam_pdf with blueprint
+    P->>D: Read material chunks (RAG)
+    P->>L: Generate and evaluate each item
+    L-->>P: Structured item or evaluator result
+    P->>X: Compile approved items
+    X->>O: PDF and ZIP artifacts
+    P->>D: Persist exam record and audit counters
+    P-->>C: Result summary and artifact paths
+    C-->>U: Artifact event in the chat

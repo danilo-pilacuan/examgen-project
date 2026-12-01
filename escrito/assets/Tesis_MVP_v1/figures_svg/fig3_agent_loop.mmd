@@ -1,0 +1,6 @@
+flowchart LR
+    u["Peticion del profesor"] --> a["Agente propone<br/>accion"]
+    a --> c{"Necesita<br/>confirmacion?"}
+    c -->|"no"| e["Ejecuta herramienta"]
+    c -->|"si"| h["Esperar OK del<br/>profesor"] --> e
+    e --> r["Resultado al chat"] --> a

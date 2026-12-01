@@ -1,0 +1,38 @@
+flowchart TB
+    config["experiments.yaml<br/>arms, repeats, blueprints"]
+    subjects["subjects.yaml<br/>material and cloned subjects"]
+    cli["harness CLI<br/>--experiment + --dry-run / --real"]
+    registry["models_registry.py<br/>model profile + parameters"]
+    patch["_patch.py<br/>controlled runtime seams"]
+    stubs["Deterministic stubs<br/>LLM + embeddings<br/>dry-run, no gateway cost"]
+    real["Real adapters<br/>gateway + embeddings<br/>real evidence"]
+    index["_indexing.py<br/>register and index clones"]
+    pipeline["LangGraph exam pipeline<br/>ingestor -> planner -> generator<br/>-> evaluator -> assembler -> compiler"]
+    telemetry["LLMTelemetry<br/>node, latency, chars, usage"]
+    metrics["Metric families<br/>quality, diversity, RAG, Bloom,<br/>cost, faithfulness"]
+    judge["Optional LLM judge<br/>correlated retrieval evidence"]
+    record["runs.jsonl<br/>config, blueprint, items,<br/>rejections, timings, metrics"]
+    reports["aggregate + reporting<br/>FINDINGS.md and reports"]
+    qa["QA / thesis evidence<br/>reproducible claims"]
+    guard["Guardrails<br/>scope rejection, retries,<br/>typed schemas, fail-fast"]
+
+    config --> cli
+    subjects --> cli
+    cli --> registry
+    cli --> index
+    cli --> patch
+    registry --> pipeline
+    patch --> stubs
+    patch --> real
+    stubs --> pipeline
+    real --> pipeline
+    index --> pipeline
+    guard -.-> pipeline
+    pipeline --> telemetry
+    pipeline --> record
+    telemetry --> metrics
+    record --> metrics
+    metrics --> judge
+    judge --> record
+    record --> reports
+    reports --> qa

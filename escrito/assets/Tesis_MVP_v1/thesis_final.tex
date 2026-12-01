@@ -1,0 +1,228 @@
+\documentclass[journal]{IEEEtran}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb, graphicx}
+\usepackage{lmodern}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp}
+\else
+  \usepackage{unicode-math}
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+
+\usepackage{ragged2e}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{fancyhdr}
+\usepackage{booktabs}
+
+\hypersetup{
+  hidelinks,
+  pdfauthor={Danilo Pilacuan},
+  pdftitle={Generador de Examenes en LaTeX Propulsado por Agentes de IA},
+  pdfsubject={Master's Thesis - USFQ MMIA/MSDS},
+  pdfkeywords={Multiagente, Modelos de Lenguaje, Generacion de Examenes, RAG, LangGraph}
+}
+
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyhead[R]{\scriptsize\thepage}
+
+\begin{document}
+
+\onecolumn
+\thispagestyle{empty}
+
+\begin{center}
+\textbf{\fontsize{14}{16}\selectfont UNIVERSIDAD SAN FRANCISCO DE QUITO USFQ}\\
+\vspace{40pt}
+\textbf{\fontsize{14}{16}\selectfont Colegio de Posgrados}\\
+\vspace{90pt}
+\textbf{\fontsize{14}{16}\selectfont Generador de Examenes en LaTeX Propulsado por Agentes de IA}\\
+\vspace{60pt}
+\textbf{\fontsize{14}{16}\selectfont Sistema Multiagente Basado en Modelos de Lenguaje para la Generacion Automatica de Examenes Universitarios}\\
+\vspace{90pt}
+\textbf{\fontsize{18}{20}\selectfont Danilo Pilacuan}\\
+\vspace{70pt}
+\textbf{\fontsize{16}{18}\selectfont Felipe Grijalva, Ph.D.}\\
+\vspace{15pt}
+\textbf{\fontsize{16}{18}\selectfont Director de Trabajo de Titulacion}\\
+\vspace{90pt}
+\fontsize{12}{14}\selectfont Trabajo de titulacion de posgrado presentado como requisito para la obtencion del titulo de Magister en Inteligencia Artificial
+\vspace{40pt}
+\end{center}
+
+\begin{center}
+\fontsize{12}{14}\selectfont Quito, diciembre 2024
+\end{center}
+
+\newpage
+
+\begin{center}
+\textbf{\fontsize{14}{16}\selectfont UNIVERSIDAD SAN FRANCISCO DE QUITO USFQ}\\
+\vspace{10pt}
+\textbf{\fontsize{14}{16}\selectfont COLEGIO DE POSGRADOS}\\
+\vspace{20pt}
+\textbf{\fontsize{14}{16}\selectfont HOJA DE APROBACION DE TRABAJO DE TITULACION}\\
+\vspace{10pt}
+\textbf{\fontsize{14}{16}\selectfont Generador de Examenes en LaTeX Propulsado por Agentes de IA}\\
+\vspace{10pt}
+\textbf{\fontsize{14}{16}\selectfont Danilo Pilacuan}
+\end{center}
+\vspace{20pt}
+
+\begin{center}
+\textbf{\fontsize{14}{16}\selectfont Quito, diciembre 2024}
+\end{center}
+
+\newpage
+
+\begin{center}
+\textbf{\fontsize{14}{16}\selectfont DEDICATORIA}
+\end{center}
+\vspace{10pt}
+A mis padres, por su apoyo incondicional.
+
+\newpage
+
+\begin{center}
+\textbf{\fontsize{14}{16}\selectfont AGRADECIMIENTOS}
+\end{center}
+\vspace{10pt}
+A mi tutor, el Dr. Felipe Grijalva, por su guia experta y compromiso con la formacion academica. A mi familia por su paciencia y apoyo.
+
+\newpage
+
+\begin{center}
+\textbf{\fontsize{14}{16}\selectfont RESUMEN}
+\end{center}
+\vspace{10pt}
+La elaboracion de examenes universitarios es una tarea manual, lenta y dificil de estandarizar. Este trabajo presenta un sistema multiagente basado en modelos de lenguaje de gran escala que automatiza la generacion de examenes en LaTeX con supervision humana y verificacion automatica de calidad por IA. El sistema combina un agente conversacional con 15 herramientas especializadas y un pipeline batch de 6 nodos orquestado mediante LangGraph. La recuperacion aumentada (RAG) con embeddings bge-m3 permite anclar la generacion al material real del curso. Un framework de evaluacion con 102 corridas reales valido empiricamente la configuracion de produccion: temperatura 0.7, T\_eval 0.2, top\_k 3, logrando tasas de aprobacion de 0.90-0.96 y robustez sigma=0.665. El sistema fue desarrollado como un monorepo con 6 submodulos git y 12.700 lineas de codigo. Resultados: 1.237 preguntas generadas, 8 materias implementadas.
+
+\vspace{10pt}
+\begin{center}
+\textbf{\fontsize{12}{14}\selectfont Palabras clave:} Generacion de examenes, Modelos de lenguaje, Multiagente, RAG, LangGraph, Evaluacion, IA Educativa
+\end{center}
+
+\newpage
+
+\begin{center}
+\textbf{\fontsize{14}{16}\selectfont ABSTRACT}
+\end{center}
+\vspace{10pt}
+The creation of university exams is a manual, slow, and difficult to standardize task. This work presents a multi-agent system based on large language models that automates exam generation in LaTeX with human supervision and automatic AI quality verification. The system combines a conversational agent with 15 specialized tools and a batch pipeline of 6 nodes orchestrated via LangGraph. Retrieval-Augmented Generation (RAG) with bge-m3 embeddings anchors generation to real course materials. An evaluation framework with 102 real runs validated the production configuration: temperature 0.7, T\_eval 0.2, top\_k 3, achieving approval rates of 0.90-0.96 and robustness sigma=0.665. The system was developed as a monorepo with 6 git submodules and 12,700 lines of code. Results: 1,237 questions generated, 8 courses implemented.
+
+\vspace{10pt}
+\begin{center}
+\textbf{\fontsize{12}{14}\selectfont Key words:} Exam generation, Language models, Multi-agent, RAG, LangGraph, Evaluation, AI Education
+\end{center}
+
+\newpage
+
+\tableofcontents
+
+\newpage
+
+\section{Introduction}
+
+The creation of university examinations represents a fundamental yet labor-intensive task for instructors. Traditional approaches rely on manual question crafting, which is time-consuming and difficult to standardize. Recent advances in Large Language Models (LLMs) have shown promise in automated content generation. However, generic LLMs often hallucinate content that diverges from specific course materials.
+
+This thesis presents a multi-agent system for automated exam generation that integrates Retrieval-Augmented Generation (RAG) with human-in-the-loop verification. The key contributions include:
+
+\begin{itemize}
+    \item A functional system deployed as a monorepo with 6 submodules and 12,700 lines of code
+    \item A batch pipeline generating complete exams with quality guarantees
+    \item A conversational agent with 15 specialized tools for interactive development
+    \item A comprehensive evaluation framework with 102 real experimental runs
+    \item Empirically validated production configuration achieving 90-96\% approval rates
+\end{itemize}
+
+\section{Related Work}
+
+Automated exam generation has been explored through various approaches. Traditional systems rely on item banks with manual authoring. Recent work has leveraged constraint-based generation and template-based approaches. LLM-powered exam generation has gained traction with models like GPT and Claude, though most systems focus on question generation without comprehensive quality control.
+
+Retrieval-Augmented Generation (RAG) has emerged as a key technique for grounding LLM outputs in specific knowledge bases. Multi-agent architectures have been applied to complex content generation tasks. Evaluating AI-generated educational content requires domain-specific metrics.
+
+\section{Theoretical Background}
+
+Bloom's Taxonomy classifies cognitive skills into six levels: Remember, Understand, Apply, Analyze, Evaluate, and Create. This taxonomy provides a structured framework for assessing cognitive complexity, essential for balanced exam construction.
+
+RAG combines dense retrieval with generative models. The architecture consists of: indexing documents into embeddings, retrieving relevant passages via similarity search, and generating content conditioned on both query and retrieved context.
+
+\section{Materials and Methods}
+
+The system is implemented as a monorepo with 6 git submodules:
+
+\begin{table}[!t]
+\caption{System Architecture Components}
+\label{tab:architecture}
+\centering
+\begin{tabular}{llp{4.0cm}}
+\toprule
+\textbf{Component} & \textbf{Technology} & \textbf{Responsibility} \\
+\midrule
+Meta-repo & Git + GitHub Actions & Project integration \\
+Core & Python (Pydantic) & Domain models, schemas, database \\
+Agents Backend & Python (LangGraph) & Pipeline + conversational agent \\
+Exam App & Python (FastAPI) & REST/SSE/WS API, authentication \\
+Frontend & Vue 3 + Vite & User interface \\
+LaTeX Compiler & Python (TeXLive) & LaTeX to PDF compilation \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The system is deployed via Docker Compose with 6 services: PostgreSQL with pgvector, FastAPI exam-app, Vue 3 frontend, bge-m3 embedding service, LaTeX compiler microservice, and vLLM serving GLM-5.3-Flash.
+
+The batch pipeline consists of 6 nodes orchestrated via LangGraph: Ingestor, Planner, Generator, Evaluator, Assembler, and Compiler.
+
+\section{Results and Discussion}
+
+A comprehensive evaluation framework was developed to measure system performance across six dimensions: quality, diversity, RAG quality, Bloom alignment, efficiency, and agent robustness.
+
+A campaign of 102 real runs was conducted using GLM-5.3-Flash via the USFQ gateway. The experiments followed a One-Factor-At-a-Time (OFAT) design with temperature sweep, RAG top\_k sweep, robustness across clones, and evaluator temperature analysis.
+
+Table~\ref{tab:results} summarizes the key experimental results.
+
+\begin{table}[!t]
+\caption{Experimental Results Summary}
+\label{tab:results}
+\centering
+\begin{tabular}{lcc}
+\toprule
+\textbf{Configuration} & \textbf{Approval Rate} & \textbf{Quality Mean} \\
+\midrule
+Generator T=0.3 & 1.000 & 5.62 \\
+Generator T=0.7 & 0.944 & 5.11 \\
+Generator T=1.0 & 0.917 & 5.84 \\
+RAG top\_k=1 & 0.986 & 5.27 \\
+RAG top\_k=3 & 0.986 & 4.99 \\
+RAG top\_k=8 & 0.875 & 4.24 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The validated production configuration achieves optimal balance: generator temperature 0.7, evaluator temperature 0.2, RAG top\_k 3, with 90-96\% approval rates and robustness sigma=0.665.
+
+\section{Conclusion}
+
+This thesis presented a multi-agent system for automated exam generation that successfully integrates LLMs with RAG and systematic quality control. The key achievements include:
+
+\begin{enumerate}
+    \item A functional system deployed as a monorepo with 6 submodules and 12,700 lines of code
+    \item A batch pipeline generating complete exams with quality guarantees
+    \item A conversational agent with 15 specialized tools for interactive development
+    \item A comprehensive evaluation framework with 102 real experimental runs
+    \item Empirically validated production configuration achieving 90-96\% approval rates
+\end{enumerate}
+
+The experimental results demonstrate that the multi-agent approach with RAG achieves superior alignment with course materials. The production configuration provides an optimal balance between quality, efficiency, and robustness.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

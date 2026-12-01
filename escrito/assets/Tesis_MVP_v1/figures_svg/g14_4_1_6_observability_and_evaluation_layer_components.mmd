@@ -1,0 +1,19 @@
+flowchart TB
+    turn["Agent turn"] --> llm_audit["record_llm_response<br/>prompt, answer, thinking flag,<br/>model, latency, thread_id"]
+    tool["Tool execution"] --> event_bus["EventBus<br/>thread-partitioned buffer"]
+    event_bus --> ui_stream["SSE / WS stream<br/>typed frontend events"]
+    pipeline["Exam pipeline"] --> telemetry["LLMTelemetry<br/>node, latency, chars, usage"]
+    pipeline --> state["State digest<br/>approved, rejected, retries,<br/>chunks, total calls"]
+    pipeline --> retrieval["Retrieval records<br/>statement + chunks"]
+
+    llm_audit --> audit_db[("llm_responses")]
+    event_bus --> event_log["Frontend activity<br/>question, material, artifact"]
+    telemetry --> metrics["quality / diversity / RAG / Bloom / cost"]
+    state --> metrics
+    retrieval --> correlation["_correlate_statements"]
+    correlation --> judge["faithfulness judge"]
+    metrics --> record["runs.jsonl"]
+    judge --> record
+    audit_db --> export["Prompt / thinking export"]
+    record --> reports["aggregate.py + report.py"]
+    reports --> findings["FINDINGS.md<br/>thesis evidence"]

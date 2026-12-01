@@ -1,0 +1,10 @@
+flowchart LR
+    transport["Transport sublayer<br/>SSE / WS / REST"] --> engine["Engine sublayer<br/>LangGraphEngine"]
+    engine --> session["Session sublayer<br/>thread_id + config"]
+    session --> state_graph["Graph sublayer<br/>StateGraph invoke"]
+    state_graph --> model["Model sublayer<br/>get_llm + bind_tools"]
+    model --> decision["Routing sublayer<br/>tool_calls or END"]
+    decision -->|"tool_calls"| executor["Execution sublayer<br/>tools node"]
+    executor --> loop["Loopback sublayer<br/>ToolMessage -> assistant"]
+    loop --> model
+    decision -->|"answer"| response["Response sublayer<br/>token / done / error"]

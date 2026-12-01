@@ -17,7 +17,28 @@ status: stable
 - `test-plan.md` - C1-C54 + F1-F14 + I1-I8 + E1-E5 + R1-R7 certification matrix per round.
 - `traceability.md` - REQ -> BL -> IMPL -> QT coverage with evidence.
 - `QT-007..QT-015.md` - test case records (rounds 7-14 + rediseno Exams), flat in this folder.
-- `BUG-001..BUG-031.md` - defect register, flat in this folder (32 files).
+- `BUG-001..BUG-033.md` - defect register, flat in this folder (34 files).
+
+Round 17 (2026-11-30, BUG-033, reporte del propietario: tras BUG-032 el texto
+de las figuras seguia sin verse): causa raiz sobre-muestreo - cairosvg
+produjo PNG de hasta 19521 px que LaTeX escala al ancho de columna, dejando
+un DPI efectivo hasta de 4681; los visores que re-muestrean pierden los
+trazos finos del texto. Fix: reduccion LANCZOS en sitio de los 22 PNG de
+figures_svg a <=600 DPI efectivo y <=6000 px por lado; sin cambios en
+thesis.tex. Recompilado: 31 paginas, 2.1 MB, 0 smask, fuentes incrustadas,
+DPI efectivo maximo 765. 23 recortes de figuras a 300 DPI verificados
+legibles. Confirmacion por captura del visor del navegador imposible: el
+visor renderiza en un embed nativo que Playwright no puede capturar
+(pantalla solida oscura). Verificacion del propietario pendiente.
+
+Round 16 (2026-11-30, BUG-032, reporte del propietario: figuras en blanco en el
+visor PDF del navegador): causa raiz PNG RGBA - pdflatex genera entrada smask
+por cada PNG RGBA (cairosvg con alpha parcial, matplotlib con alpha opaca) y
+algunos visores de navegador renderizan el smask en blanco. Fix: aplanado
+RGBA->RGB sobre fondo blanco con PIL en 15 PNG de figures_svg y 31 de figures;
+sin cambios en thesis.tex. Recompilado: 31 paginas, 0 entradas smask en todo el
+PDF (pymupdf). Paginas 16-19 y 29-30 verificadas con render. Verificacion del
+propietario pendiente.
 
 Round 15 (2026-11-06, feedback ronda 2 de la tercera revision, BL-024/
 IMPL-031/QT-015/BUG-030/BUG-031, mandato del propietario: Bloom no debe ser

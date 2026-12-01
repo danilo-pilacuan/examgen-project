@@ -1,0 +1,12 @@
+flowchart LR
+    vue["Vue ChatPanel<br/>MessageList + ToolActivity"] --> sse["useChatStream<br/>SSE"]
+    vue --> ws["api/ws.ts<br/>WebSocket"]
+    sse --> app["exam-app<br/>LangGraphEngine.stream"]
+    ws --> app
+    app --> bus["AgentEventBus<br/>set_event_context(thread_id)"]
+    bus --> conv_graph["conversational_graph"]
+    conv_graph --> typed["AgentEvent<br/>version + type + payload"]
+    typed --> bus
+    bus --> sse
+    conv_graph --> final["token / done / error / cancelled"]
+    final --> vue

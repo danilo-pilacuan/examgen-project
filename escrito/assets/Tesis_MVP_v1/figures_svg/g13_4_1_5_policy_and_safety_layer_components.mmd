@@ -1,0 +1,17 @@
+flowchart TB
+    request["Tool request"] --> strict["_StrictModel<br/>reject extra fields"]
+    strict --> domain["Domain validation<br/>enums, ranges, UUIDs"]
+    domain --> topic["_validate_exam_topic<br/>hyper-specialization"]
+    topic --> verified{"Existing question<br/>verified by human?"}
+    verified -->|"yes"| immutable["Reject update/delete<br/>service SecurityError"]
+    verified -->|"no"| write_policy{"Write operation?"}
+    write_policy -->|"no"| allow["Allow scoped read/generate"]
+    write_policy -->|"yes"| confirm["Prompt-level confirmation<br/>verify_human flag"]
+    confirm --> write["Service-layer write"]
+    allow --> execute["Tool implementation"]
+    write --> execute
+    execute --> errors{"Failure?"}
+    errors -->|"validation"| actionable["Actionable ToolMessage"]
+    errors -->|"unknown tool"| unknown["Explicit unknown-tool result"]
+    errors -->|"execution"| failure["Explicit error result"]
+    errors -->|"no"| success["Result + typed event"]
