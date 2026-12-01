@@ -1,0 +1,29 @@
+flowchart TB
+    model["LLM tool call<br/>name + typed args"] --> registry["TOOL_BY_NAME<br/>registry"]
+    registry --> read["READ / inspect"]
+    registry --> generate["GENERATE / propose"]
+    registry --> write["WRITE / mutate"]
+    registry --> material["MATERIAL / RAG"]
+    registry --> subject["SUBJECT / context"]
+    registry --> artifact["ARTIFACT / export"]
+
+    read --> list_subjects["list_subjects"]
+    read --> search_questions["search_questions"]
+    read --> list_material["list_subject_material"]
+
+    generate --> generate_question["generate_question<br/>one question per call"]
+    generate --> generate_exam["generate_exam_pdf<br/>blueprint -> ZIP"]
+
+    write --> save_question["save_question"]
+    write --> save_pending["save_pending_question"]
+    write --> verify["confirm_human_verification"]
+    write --> update["update_question_tool"]
+    write --> delete_question["delete_question_tool"]
+
+    material --> add_material["add_material_file<br/>index + embeddings"]
+    material --> delete_material["delete_material_file<br/>remove file + chunks"]
+
+    subject --> register["register_subject"]
+    subject --> select["select_subject<br/>frontend event"]
+
+    artifact --> export["export_questions<br/>CSV / XLSX / JSON"]

@@ -1,0 +1,11 @@
+flowchart LR
+    professor["Professor<br/>human"]
+    system["Exam Generator<br/>AI-assisted exam authoring system"]
+    gateway["USFQ LLM gateway<br/>GLM-5.3-Flash"]
+    browser["Browser"]
+    gpu["Remote GPU host<br/>Docker deployment"]
+
+    professor -->|"chat, material, review"| browser
+    browser --> system
+    system -->|"OpenAI-compatible requests"| gateway
+    system -->|"runs on"| gpu

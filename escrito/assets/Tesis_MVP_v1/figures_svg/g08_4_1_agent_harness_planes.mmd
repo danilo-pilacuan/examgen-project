@@ -1,0 +1,49 @@
+flowchart LR
+    subgraph runtime["Agent runtime plane"]
+        model["LLM client"]
+        loop["LangGraph loop<br/>assistant -> tools -> assistant"]
+        tool_registry["Tool registry<br/>15 capabilities"]
+        tool_exec["Tool executor<br/>ValidationError / unknown tool / exception"]
+        model --> loop
+        loop --> tool_registry
+        tool_registry --> tool_exec
+        tool_exec --> loop
+    end
+
+    subgraph context["Context and state providers"]
+        prompt["System prompt<br/>scope + HITL contract"]
+        thread["Thread state<br/>messages + pending item"]
+        checkpoint["Postgres checkpointer"]
+        rag["Subject material + pgvector"]
+        prompt --> loop
+        thread <--> checkpoint
+        rag --> tool_exec
+    end
+
+    subgraph policy["Policy and safety plane"]
+        schemas["Pydantic args schemas"]
+        scope["Topic scope rejection"]
+        approval["Write confirmation<br/>human-in-the-loop"]
+        integrity["Service layer + ownership"]
+        schemas --> tool_exec
+        scope --> tool_exec
+        approval --> tool_exec
+        integrity --> tool_exec
+    end
+
+    subgraph evidence["Observability and evaluation plane"]
+        events["Typed EventBus<br/>tool activity"]
+        audit["LLM audit<br/>prompt, answer, latency"]
+        harness["Evaluation harness<br/>dry-run / real"]
+        metrics["Metrics + judge"]
+        records["runs.jsonl<br/>reproducible record"]
+        tool_exec --> events
+        loop --> audit
+        harness --> metrics
+        audit --> records
+        events --> records
+        metrics --> records
+    end
+
+    events --> ux["SSE / WS / Vue UI"]
+    records --> report["Aggregate reports<br/>thesis evidence"]

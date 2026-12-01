@@ -1,0 +1,13 @@
+flowchart LR
+    user["User turn"] --> engine["LangGraphEngine<br/>exam-app"]
+    engine --> invoke["conversational_graph.invoke<br/>thread_id config"]
+    invoke --> assistant["assistant node<br/>_make_llm + SYSTEM_PROMPT"]
+    assistant --> route{"Last AI message<br/>has tool_calls?"}
+    route -->|"no"| finish["END<br/>return response"]
+    route -->|"yes"| tools_node["tools node<br/>_call_tools_node"]
+    tools_node --> invoke
+    assistant --> llm["get_llm<br/>GLM-5.3-Flash"]
+    tools_node --> messages["ToolMessage list"]
+    messages --> invoke
+    engine --> stream["SSE / WS event stream"]
+    stream --> user

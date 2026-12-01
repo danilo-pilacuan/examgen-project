@@ -1,0 +1,20 @@
+flowchart LR
+    chat["Professor confirms blueprint<br/>in the chat"] --> tool["generate_exam_pdf<br/>agent tool"]
+    tool --> ingestor["ingestor<br/>material context"]
+    ingestor --> planner["planner<br/>item specs"]
+    planner -->|"specs remain"| generator["generator<br/>RAG + LLM"]
+    planner -->|"no specs"| assembler["assembler"]
+    generator --> evaluator["evaluator<br/>quality gate"]
+    evaluator -->|"approved"| accept["accept item"]
+    evaluator -->|"rejected"| reject["reject + rejection log"]
+    accept -->|"specs remain"| generator
+    accept -->|"no specs"| assembler
+    reject -->|"retry or next spec"| generator
+    reject -->|"no specs left"| assembler
+    assembler --> compiler["compiler<br/>LaTeX to PDF"]
+    compiler -->|"failed, attempts left"| compiler
+    compiler -->|"completed or failed"| output["PDFs with and without<br/>answers + ZIP in the chat<br/>and Exams view"]
+    ingestor -.-> rag[("Postgres + pgvector")]
+    generator -.-> llm["USFQ LLM gateway"]
+    evaluator -.-> llm
+    compiler -.-> latex["latex-compiler"]

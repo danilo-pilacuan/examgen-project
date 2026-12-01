@@ -151,3 +151,15 @@ coverage/
 data/inputs/**
 data/agent_outputs/**
 !data/agent_outputs/.gitkeep
+
+# === LaTeX build artifacts ===
+*.aux
+*.bbl
+*.blg
+*.toc
+*.lof
+*.lot
+*.synctex.gz
+*.out
+*.fls
+*.fdb_latexmk

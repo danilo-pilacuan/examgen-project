@@ -6,6 +6,31 @@
 > Formato: una entrada por tarea, mas reciente primero. Coexiste con `.ops/project/progress.md`
 > si en el futuro se aprueba el modelo OKF de bitacora.
 
+## 2026-11-30 (tesis reescrita con template IEEE USFQ; figuras mermaid->SVG->PNG)
+
+* **Hecho:** `escrito/assets/Tesis_MVP_v1/thesis.tex` reescrito completo
+  siguiendo estrictamente el template
+  `escrito/assets/Template_IEEE_MMIA_MSDS_USFQ/bare_jrnl.tex` (front matter
+  IEEE, `\title` despues de `\twocolumn` y antes de `\maketitle`, cuerpo en
+  dos columnas). Los 18 diagramas de arquitectura se renderizaron de mermaid
+  a SVG con mmdc y de ahi a PNG 600 DPI con cairosvg
+  (`escrito/assets/Tesis_MVP_v1/figures_svg/`); pdflatex no puede incluir
+  los SVG de mmdc (llevan `foreignObject`), por eso LaTeX carga los PNG.
+  Compilacion verificada con salida real: pdflatex -> bibtex -> pdflatex x2,
+  PDF final de 31 paginas, cero referencias sin resolver, cero overfull
+  > 20pt (tablas anchas reestructuradas a `@{}lX@{}` en tabularx y
+  cabeceras acortadas). Verificacion visual de 8 paginas muestra con
+  pymupdf: title page, aprobacion, TOC, cuerpo dos columnas, tablas y
+  figuras correctas. Limpieza de artefactos temporales (renders de check,
+  logs, scripts de prueba) y patrones de artefactos LaTeX agregados a
+  `.gitignore`.
+* **Falta:** commit + push (push pendiente por falta de credenciales en el
+  entorno); rondas 1-3 de revision del documento por parte del propietario.
+* **Decision:** figuras incluidas como PNG 600 DPI generados desde SVG de
+  mermaid (cadena mmdc -> cairosvg), no como SVG directo ni como mermaid
+  en linea: es la unica cadena que pdflatex acepta sin perder fidelidad
+  del diagrama.
+
 ## 2026-11-25 (tunnel cloudflared levantado; era opt-in)
 
 * **Hecho:** el propietario noto que el tunel cloudflared no estaba activo

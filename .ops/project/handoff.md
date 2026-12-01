@@ -6,24 +6,31 @@ title: Handoff entre sesiones
 description: Punto de entrada de cada sesion; estado exacto donde se quedo el trabajo.
 estado: vigente
 dueno: rol:propietario
-fecha: 2026-11-25
+fecha: 2026-11-30
 relaciona: [plan, ops-readme, RUN-016]
 status: stable
 sources: [{ id: copilot-instructions, resource: ../.github/copilot-instructions.md, title: copilot-instructions }]
 ---
 
-> **Ultima actualizacion:** 2026-11-25 | **Rama:** fix/recipe-agent-boundaries | **Arbol:** stack exam_* corriendo (5 contenedores Up)
+> **Ultima actualizacion:** 2026-11-30 | **Rama:** fix/recipe-agent-boundaries | **Arbol:** cambios de tesis sin commit (ver abajo)
 >
 > **Producto:** Generador de Exámenes en LaTeX propulsado por agentes de IA
 > **Fase actual:** Escritura de tesis (etapa 15) - TRABAJO EN PROCESO
 >
-> **Trabajo reciente:**
-> - Tesis escrita siguiendo plantilla IEEE USFQ con estructura completa: Introduccion, Trabajo Relacionado, Marco Teorico, Metodologia, Resultados y Discusion, Conclusion
-> - Documento creado en `escrito/assets/Tesis_MVP_v1/thesis.tex` (603 lineas, ~18 paginas antes de bibliografia)
-> - Archivo de referencias creado: `escrito/assets/Tesis_MVP_v1/references.bib`
-> - 17 referencias academicas citadas siguiendo formato IEEE
-> - Se han leido y analizado los documentos clave: ARCHITECTURE.md, informe_avance.md, informe_implementacion.md, test/evaluation/README.md y los 4 archivos FINDINGS.md de los experimentos
-> - Datos experimentales obtenidos de E01 (temperatura), E02 (top_k RAG), E03 (robustez), E04 (temperatura evaluador)
+> **Trabajo reciente (2026-11-30, tesis):**
+> - `thesis.tex` reescrito completo siguiendo estrictamente el template
+>   `escrito/assets/Template_IEEE_MMIA_MSDS_USFQ/bare_jrnl.tex` (front matter
+>   IEEE, `\title` despues de `\twocolumn` y antes de `\maketitle`, cuerpo en
+>   dos columnas).
+> - 18 diagramas mermaid renderizados a SVG con mmdc y convertidos a PNG
+>   600 DPI (cairosvg) en `escrito/assets/Tesis_MVP_v1/figures_svg/`; los PNG
+>   son los que LaTeX incluye (los SVG de mmdc llevan foreignObject y
+>   pdflatex no puede cargarlos).
+> - Compilacion verificada: pdflatex -> bibtex -> pdflatex x2; PDF final de
+>   31 paginas, sin referencias sin resolver y sin overfull > 20pt (tablas
+>   anchas reestructuradas a `@{}lX@{}` en tabularx y cabeceras acortadas).
+> - Verificacion visual de paginas muestra con pymupdf (title page, TOC,
+>   cuerpo dos columnas, tablas y figuras).
 >
 > **Estado del stack:**
 > - 5 contenedores Up: exam_app, exam_frontend, exam_postgres_db, exam_latex_compiler, exam_embedding_service
@@ -42,11 +49,29 @@ sources: [{ id: copilot-instructions, resource: ../.github/copilot-instructions.
 > - ARCHITECTURE.md: arquitectura del sistema
 >
 > **Trabajo pendiente (prioridad alta):**
+> - Commit + push de los cambios de tesis (branch fix/recipe-agent-boundaries;
+>   push pendiente por falta de credenciales en el entorno).
 > - Ronda 1 de revision y correccion del documento
 > - Verificacion de numeracion de paginas (max 22 antes de bibliografia)
-> - Incorporar figuras reales del sistema
 > - Ronda 2 de revision
 > - Ronda 3 de pulido final
+
+**Gotchas de entorno para compilar la tesis (2026-11-30):**
+- MiKTeX no esta en PATH de shells nuevos: invocar con ruta completa
+  `$env:LOCALAPPDATA\Programs\MiKTeX\miktex\bin\x64\pdflatex.exe` (y
+  `bibtex.exe` de la misma carpeta). El aviso "you have not checked for
+  MiKTeX updates" es inofensivo (exit code 1 pese a exito).
+- mmdc (mermaid-cli) exige `-p puppeteer-config.json` con `--no-sandbox`;
+  sin ese flag todos los renders fallan.
+- cairosvg en Windows necesita el cairo nativo del runtime GTK4
+  (wingtk.gvsbuild.GTK4): poner en PATH
+  `%LOCALAPPDATA%\Microsoft\WinGet\Packages\wingtk.gvsbuild.GTK4_Microsoft.Winget.Source_8wekyb3d8bbwe\bin`
+  para que encuentre `cairo-2.dll`.
+- En IEEEtran USFQ, `\title{}` va DESPUES de `\twocolumn` y ANTES de
+  `\maketitle`; si falta, error fatal "No \title given".
+- Tablas anchas en dos columnas: usar `@{}lX@{}` en tabularx (fusionar
+  columnas angostas en una X) y `@{}` en los bordes de `tabular` para
+  quitar `\tabcolsep`; acortar cabeceras en vez de reducir fuente.
 
 ## Que leer y en que orden
 

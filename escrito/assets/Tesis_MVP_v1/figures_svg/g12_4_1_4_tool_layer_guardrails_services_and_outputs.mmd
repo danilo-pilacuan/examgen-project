@@ -1,0 +1,25 @@
+flowchart LR
+    args["Tool args"] --> schema["_StrictModel<br/>extra=forbid"]
+    schema --> enums["Domain enums and bounds<br/>UUID, limit, difficulty, type"]
+    enums --> topic["_validate_exam_topic<br/>reject off-topic"]
+    topic --> classification{"Capability"}
+
+    classification -->|"read"| read_service["Read service<br/>list/search/material"]
+    classification -->|"generate"| generation["RAG + LLM<br/>one question"]
+    classification -->|"write"| approval["Human confirmation contract"]
+    classification -->|"material"| material_policy["Exact file + indexing policy"]
+    classification -->|"artifact"| artifact_policy["Export / compile policy"]
+
+    approval --> write_service["core.domain.bank.service"]
+    material_policy --> material_service["extract / index / delete"]
+    artifact_policy --> artifact_service["exam / export services"]
+
+    read_service --> result["Tool result"]
+    generation --> result
+    write_service --> result
+    material_service --> result
+    artifact_service --> result
+    result --> event["Typed EventType"]
+    result --> message["ToolMessage<br/>tool_call_id"]
+    event --> frontend["SSE / WS / Vue"]
+    message --> model["Next assistant turn"]

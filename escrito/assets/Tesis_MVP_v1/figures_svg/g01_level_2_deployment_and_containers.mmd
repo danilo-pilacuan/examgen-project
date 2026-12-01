@@ -1,0 +1,24 @@
+flowchart TB
+    subgraph host["Remote GPU host - isolated Docker network"]
+        fe["frontend<br/>Vue 3 + nginx<br/>39005:80"]
+        app["exam-app<br/>FastAPI + auth + SSE/WS/REST<br/>39002:8000"]
+        agent["agents-backend<br/>LangGraph contexts"]
+        db[("postgres-db<br/>PostgreSQL 16 + pgvector<br/>39000:5432")]
+        emb["embedding-service<br/>bge-m3<br/>39004:8081"]
+        latex["latex-compiler<br/>FastAPI + TeXLive<br/>39003:8080"]
+        files[("Mounted data<br/>inputs + agent_outputs")]
+    end
+
+    professor["Professor browser"]
+    llm["USFQ LLM gateway<br/>HTTPS 443"]
+
+    professor -->|"same-origin HTTP / WS / SSE"| fe
+    fe -->|"nginx proxy"| app
+    app --> agent
+    agent -->|"checkpoints, subjects,<br/>questions, audit logs"| db
+    agent -->|"embeddings"| emb
+    emb --> db
+    agent -->|"compile LaTeX"| latex
+    latex --> files
+    agent -->|"chat and generation calls"| llm
+    app --> files

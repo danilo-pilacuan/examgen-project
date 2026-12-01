@@ -1,0 +1,9 @@
+flowchart TB
+    subgraph host["Servidor (Docker)"]
+        fe["Frontend web"] --> api["API del agente"]
+        api --> bd[("Base de datos<br/>material + preguntas")]
+        api --> llm["Gateway LLM"]
+        api --> comp["Compilador LaTeX"]
+    end
+    p["Profesor"] --> fe
+    comp -->|"PDF + ZIP"| p

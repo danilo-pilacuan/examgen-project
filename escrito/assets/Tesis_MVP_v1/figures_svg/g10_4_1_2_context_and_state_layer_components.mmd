@@ -1,0 +1,22 @@
+flowchart TB
+    prompt["SYSTEM_PROMPT<br/>scope, language, HITL, exam flow"]
+    messages["ConversationalState.messages<br/>turn history"]
+    subject["subject_id + subject_name<br/>active subject context"]
+    pending["pending_item + pending_subject_id<br/>generated question awaiting save"]
+    thread["thread_id<br/>conversation partition"]
+    checkpointer["PostgresSaver<br/>checkpoints table"]
+    memory["InMemorySaver<br/>fallback when Postgres unavailable"]
+    material["Subject files<br/>MATERIAL_ROOT"]
+    vectors[("material_chunks<br/>pgvector")]
+    retrieval["retrieve_chunks<br/>format_context"]
+
+    prompt --> messages
+    messages --> checkpointer
+    subject --> messages
+    pending --> checkpointer
+    thread --> checkpointer
+    checkpointer -.-> memory
+    material --> vectors
+    vectors --> retrieval
+    retrieval --> pending
+    retrieval --> messages

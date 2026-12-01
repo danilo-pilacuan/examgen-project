@@ -1,0 +1,4 @@
+flowchart LR
+    p["Profesor"] -->|"navegador"| s["Sistema generador<br/>de examenes"]
+    s -->|"peticiones al LLM"| g["Gateway USFQ<br/>GLM-5.3-Flash"]
+    s -->|"despliegue Docker"| h["Servidor remoto"]

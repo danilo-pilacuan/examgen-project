@@ -1,0 +1,55 @@
+flowchart TB
+    call["LLM tool call<br/>name + JSON args"] --> registry["TOOLS list<br/>TOOL_BY_NAME"]
+    registry --> read["READ BANK / SUBJECT"]
+    registry --> question["QUESTION LIFECYCLE"]
+    registry --> material["MATERIAL / RAG"]
+    registry --> exam["EXAM / ARTIFACT"]
+    registry --> context["SUBJECT CONTEXT"]
+
+    read --> list_subjects["list_subjects"]
+    read --> search["search_questions"]
+    read --> list_material["list_subject_material"]
+    list_subjects --> db_read[("Subject + question tables")]
+    search --> bank_read["bank.list_questions"]
+    list_material --> chunk_read["MaterialChunk count + source files"]
+
+    question --> generate["generate_question"]
+    question --> save["save_question"]
+    question --> pending_save["save_pending_question"]
+    question --> verify["confirm_human_verification"]
+    question --> update["update_question_tool"]
+    question --> delete["delete_question_tool"]
+    generate --> rag["retrieve_chunks + generator_llm"]
+    generate --> pending_store["pending_store<br/>thread-scoped proposal"]
+    save --> bank_write["bank.create_question"]
+    pending_save --> bank_write
+    verify --> verify_write["bank.set_human_verification"]
+    update --> update_write["bank.update_question"]
+    delete --> delete_write["bank.delete_question"]
+    bank_write --> db_write[("generated_questions")]
+    verify_write --> db_write
+    update_write --> db_write
+    delete_write --> db_write
+
+    material --> add["add_material_file"]
+    material --> remove_material["delete_material_file_tool"]
+    add --> extract["extract_file_text"]
+    extract --> index["index_text_for_subject"]
+    index --> embeddings["embedding service"]
+    embeddings --> chunks[("material_chunks + embeddings")]
+    remove_material --> material_guard["exact source_file + delete policy"]
+    material_guard --> chunks
+    material_guard --> files[("MATERIAL_ROOT files")]
+
+    exam --> generate_exam["generate_exam_pdf"]
+    exam --> export["export_questions"]
+    generate_exam --> blueprint["ExamBlueprint + versions"]
+    blueprint --> pipeline["exam pipeline + LaTeX compiler"]
+    pipeline --> outputs[("PDF / ZIP output volume")]
+    export --> export_service["bank export serializer"]
+    export_service --> outputs
+
+    context --> register["register_subject"]
+    context --> select["select_subject"]
+    register --> subject_write[("subjects")]
+    select --> subject_event["SUBJECT_SELECTED event"]

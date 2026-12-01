@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant E as Evaluator
+    participant H as Harness
+    participant R as Registry
+    participant P as Patch layer
+    participant G as LangGraph pipeline
+    participant M as Metrics
+    participant O as runs.jsonl
+
+    E->>H: Select experiment, arm, mode
+    H->>R: Load model profile and overrides
+    H->>P: Install dry-run or real adapters
+    H->>G: Register/index clone and invoke pipeline
+    G-->>H: Items, rejections, calls, compilation result
+    H->>M: Compute quality, RAG, Bloom, cost, diversity
+    M->>O: Append one complete run record
+    O-->>E: Reproducible evidence and report inputs

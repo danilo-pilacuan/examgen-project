@@ -1,0 +1,6 @@
+flowchart LR
+    c["Profesor confirma<br/>nombre y versiones"] --> g["El agente genera<br/>las preguntas"]
+    g --> e["Evaluador automatico<br/>acepta o rechaza"]
+    e -->|"rechazo"| g
+    e -->|"aprobadas"| p["Compilacion a PDF<br/>con y sin respuestas"]
+    p --> z["ZIP y PDFs<br/>en el chat"]
