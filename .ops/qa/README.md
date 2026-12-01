@@ -19,6 +19,15 @@ status: stable
 - `QT-007..QT-015.md` - test case records (rounds 7-14 + rediseno Exams), flat in this folder.
 - `BUG-001..BUG-031.md` - defect register, flat in this folder (32 files).
 
+Round 16 (2026-11-30, BUG-032, reporte del propietario: figuras en blanco en el
+visor PDF del navegador): causa raiz PNG RGBA - pdflatex genera entrada smask
+por cada PNG RGBA (cairosvg con alpha parcial, matplotlib con alpha opaca) y
+algunos visores de navegador renderizan el smask en blanco. Fix: aplanado
+RGBA->RGB sobre fondo blanco con PIL en 15 PNG de figures_svg y 31 de figures;
+sin cambios en thesis.tex. Recompilado: 31 paginas, 0 entradas smask en todo el
+PDF (pymupdf). Paginas 16-19 y 29-30 verificadas con render. Verificacion del
+propietario pendiente.
+
 Round 15 (2026-11-06, feedback ronda 2 de la tercera revision, BL-024/
 IMPL-031/QT-015/BUG-030/BUG-031, mandato del propietario: Bloom no debe ser
 select y el panel avanzado debe pedir cuantas preguntas por tema): rediseno frontend-
