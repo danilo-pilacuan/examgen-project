@@ -12,10 +12,23 @@ status: stable
 sources: [{ id: copilot-instructions, resource: ../.github/copilot-instructions.md, title: copilot-instructions }]
 ---
 
-> **Ultima actualizacion:** 2026-11-30 | **Rama:** fix/recipe-agent-boundaries | **Arbol:** tesis publicada (commit 3d154d2 en origin)
+> **Ultima actualizacion:** 2026-11-30 | **Rama:** fix/recipe-agent-boundaries | **Arbol:** fix figuras publicada (commit 7847920 en origin)
 >
 > **Producto:** Generador de Exámenes en LaTeX propulsado por agentes de IA
 > **Fase actual:** Escritura de tesis (etapa 15) - TRABAJO EN PROCESO
+>
+> **Trabajo reciente (2026-11-30, BUG-032 figuras en blanco):**
+> - El propietario reporto figuras en blanco al abrir thesis.pdf en el
+>   navegador. Causa raiz: PNG RGBA - pdflatex genera una entrada smask por
+>   cada PNG RGBA y algunos visores de navegador la renderizan en blanco
+>   (cairosvg produce alpha parcial, matplotlib alpha opaca).
+> - Fix: aplanado RGBA->RGB sobre fondo blanco en sitio con PIL
+>   (`bg.paste(im, mask=im.getchannel('A'))`) en 15 PNG de figures_svg y
+>   31 de figures. Sin cambios en thesis.tex.
+> - Recompilado: 31 paginas; pymupdf confirma 0 entradas smask en todo el
+>   PDF. Render de paginas 16-19 y 29-30 verificado con figuras visibles.
+> - Defecto registrado en BUG-032 (estado corregido; verificacion del
+>   propietario pendiente). Commit `7847920` publicado en origin.
 >
 > **Trabajo reciente (2026-11-30, tesis):**
 > - `thesis.tex` reescrito completo siguiendo estrictamente el template
@@ -67,6 +80,11 @@ sources: [{ id: copilot-instructions, resource: ../.github/copilot-instructions.
   para que encuentre `cairo-2.dll`.
 - En IEEEtran USFQ, `\title{}` va DESPUES de `\twocolumn` y ANTES de
   `\maketitle`; si falta, error fatal "No \title given".
+- Todo PNG que pdflatex incruste debe ser RGB (sin canal alpha): cualquier
+  PNG RGBA produce una entrada smask en el PDF y varios visores de
+  navegador la renderizan en blanco (BUG-032). Aplanar con PIL sobre
+  fondo blanco antes de compilar; verificar con pymupdf que el PDF no
+  tenga entradas smask.
 - Tablas anchas en dos columnas: usar `@{}lX@{}` en tabularx (fusionar
   columnas angostas en una X) y `@{}` en los bordes de `tabular` para
   quitar `\tabcolsep`; acortar cabeceras en vez de reducir fuente.

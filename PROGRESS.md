@@ -6,6 +6,25 @@
 > Formato: una entrada por tarea, mas reciente primero. Coexiste con `.ops/project/progress.md`
 > si en el futuro se aprueba el modelo OKF de bitacora.
 
+## 2026-11-30 (BUG-032: figuras PNG RGBA en blanco en el visor PDF)
+
+* **Hecho:** el propietario reporto figuras en blanco al abrir thesis.pdf
+  en el navegador. Causa raiz verificada: pdflatex incrusta todo PNG RGBA
+  con una entrada smask (soft mask de alpha) y algunos visores de navegador
+  la renderizan en blanco; afectaba a los PNG de cairosvg (alpha parcial,
+  extremos 128,255) y de matplotlib (alpha opaca, extremos 255,255).
+  Fix: aplanado RGBA->RGB sobre fondo blanco en sitio con PIL en 15 PNG de
+  `figures_svg/` y 31 de `figures/`, sin cambios en thesis.tex.
+  Recompilado (pdflatex -> bibtex -> pdflatex x2): 31 paginas, 0 entradas
+  smask en todo el PDF (verificado con pymupdf). Render de paginas 16-19 y
+  29-30 confirma figuras visibles. Defecto documentado en
+  `.ops/qa/BUG-032.md` (corregido) y limpiado `_tmp_check/`.
+* **Falta:** verificacion del fix por parte del propietario en su visor;
+  rondas 1-3 de revision del documento.
+* **Decision:** los PNG que ingiere pdflatex deben ser siempre RGB (sin
+  alpha); el pipeline mermaid -> SVG -> PNG debe aplanar a RGB como paso
+  final para evitar smask en el PDF.
+
 ## 2026-11-30 (tesis reescrita con template IEEE USFQ; figuras mermaid->SVG->PNG)
 
 * **Hecho:** `escrito/assets/Tesis_MVP_v1/thesis.tex` reescrito completo
