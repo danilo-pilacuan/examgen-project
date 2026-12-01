@@ -6,6 +6,27 @@
 > Formato: una entrada por tarea, mas reciente primero. Coexiste con `.ops/project/progress.md`
 > si en el futuro se aprueba el modelo OKF de bitacora.
 
+## 2026-11-30 (BUG-033: texto de figuras ilegible por sobre-muestreo)
+
+* **Hecho:** tras BUG-032 el propietario reporto "siguen sin verse las
+  letras" en thesis.pdf. Causa raiz medida con pymupdf: los PNG de
+  cairosvg llegan a 19521 px y LaTeX los escala al ancho de columna,
+  produciendo hasta 4681 DPI efectivos; los visores que re-muestrean
+  pierden los trazos finos del texto. Fix: reduccion LANCZOS en sitio de
+  los 22 PNG de `figures_svg/` con scale = min(1.0, 600/dpi_efectivo,
+  6000/max(w,h)); DPI efectivo post-fix maximo 765, tipico 600. Sin
+  cambios en thesis.tex. Recompilado (pdflatex -> bibtex -> pdflatex x2):
+  31 paginas, 2.1 MB, 0 smask, fuentes incrustadas; 23 recortes de
+  figuras a 300 DPI verificados legibles. La confirmacion por captura del
+  visor del navegador es imposible via tooling (embed nativo no
+  fotografiable); se solicito verificacion visual al propietario.
+  Defecto documentado en `.ops/qa/BUG-033.md` (corregido).
+* **Falta:** verificacion del propietario en su visor; rondas 1-3 de
+  revision del documento; commit y push de este fix.
+* **Decision:** regla de ingesta permanente: todo PNG que entra a LaTeX
+  debe quedar en <=600 DPI efectivo y <=6000 px por lado; la cadena
+  mermaid -> SVG -> PNG 600 DPI debe incluir la reduccion como paso final.
+
 ## 2026-11-30 (BUG-032: figuras PNG RGBA en blanco en el visor PDF)
 
 * **Hecho:** el propietario reporto figuras en blanco al abrir thesis.pdf

@@ -12,10 +12,26 @@ status: stable
 sources: [{ id: copilot-instructions, resource: ../.github/copilot-instructions.md, title: copilot-instructions }]
 ---
 
-> **Ultima actualizacion:** 2026-11-30 | **Rama:** fix/recipe-agent-boundaries | **Arbol:** fix figuras publicada (commit 7847920 en origin)
+> **Ultima actualizacion:** 2026-11-30 | **Rama:** fix/recipe-agent-boundaries | **Arbol:** fix figuras publicado (commit 7847920 en origin); fix sobre-muestreo pendiente de commit
 >
 > **Producto:** Generador de Exámenes en LaTeX propulsado por agentes de IA
 > **Fase actual:** Escritura de tesis (etapa 15) - TRABAJO EN PROCESO
+>
+> **Trabajo reciente (2026-11-30, BUG-033 texto de figuras ilegible):**
+> - Tras el fix de BUG-032 el propietario reporto "siguen sin verse las
+>   letras". Causa raiz: sobre-muestreo - los PNG de cairosvg llegan a
+>   19521 px y LaTeX los escala al ancho de columna, produciendo hasta
+>   4681 DPI efectivos; los visores que re-muestrean pierden el texto fino.
+> - Fix: reduccion LANCZOS en sitio de los 22 PNG de figures_svg con
+>   scale = min(1.0, 600/dpi_efectivo, 6000/max(w,h)). DPI efectivo
+>   post-fix: maximo 765, tipico 600. Sin cambios en thesis.tex.
+> - Recompilado: 31 paginas, 2.1 MB, 0 smask, fuentes incrustadas; 23
+>   recortes de figuras a 300 DPI verificados legibles con pymupdf.
+> - Captura del visor de navegador imposible via tooling: el PDF se
+>   renderiza en un embed nativo que Playwright no puede fotografiar
+>   (capturas solidas oscuras). Verificacion visual pendiente del
+>   propietario en su visor.
+> - Defecto registrado en BUG-033 (estado corregido).
 >
 > **Trabajo reciente (2026-11-30, BUG-032 figuras en blanco):**
 > - El propietario reporto figuras en blanco al abrir thesis.pdf en el
@@ -68,6 +84,15 @@ sources: [{ id: copilot-instructions, resource: ../.github/copilot-instructions.
 > - Ronda 3 de pulido final
 
 **Gotchas de entorno para compilar la tesis (2026-11-30):**
+- Regla de ingesta de PNG: DPI efectivo <= 600 y <= 6000 px por lado
+  (scale = min(1.0, 600/dpi_efectivo, 6000/max(w,h)) con PIL/LANCZOS); un
+  PNG incrustado a 4681 DPI efectivos pierde el texto en los visores.
+- Rutas largas de Windows en figures_svg (g02 supera MAX_PATH): PIL exige
+  el prefijo `\\?\` en Image.open/save; os.listdir funciona sin prefijo.
+- El visor de PDF de VS Code / Electron renderiza en un embed nativo:
+  Playwright devuelve capturas solidas oscuras y Snapshot <unchanged>; la
+  verificacion del PDF se hace con pymupdf (rasterizado y recortes), no
+  con capturas del navegador.
 - MiKTeX no esta en PATH de shells nuevos: invocar con ruta completa
   `$env:LOCALAPPDATA\Programs\MiKTeX\miktex\bin\x64\pdflatex.exe` (y
   `bibtex.exe` de la misma carpeta). El aviso "you have not checked for
