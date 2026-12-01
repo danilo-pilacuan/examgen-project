@@ -24,8 +24,8 @@
   figuras correctas. Limpieza de artefactos temporales (renders de check,
   logs, scripts de prueba) y patrones de artefactos LaTeX agregados a
   `.gitignore`.
-* **Falta:** commit + push (push pendiente por falta de credenciales en el
-  entorno); rondas 1-3 de revision del documento por parte del propietario.
+* **Falta:** rondas 1-3 de revision del documento por parte del
+  propietario. Commit `3d154d2` publicado en origin.
 * **Decision:** figuras incluidas como PNG 600 DPI generados desde SVG de
   mermaid (cadena mmdc -> cairosvg), no como SVG directo ni como mermaid
   en linea: es la unica cadena que pdflatex acepta sin perder fidelidad

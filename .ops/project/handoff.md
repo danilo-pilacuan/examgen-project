@@ -12,7 +12,7 @@ status: stable
 sources: [{ id: copilot-instructions, resource: ../.github/copilot-instructions.md, title: copilot-instructions }]
 ---
 
-> **Ultima actualizacion:** 2026-11-30 | **Rama:** fix/recipe-agent-boundaries | **Arbol:** cambios de tesis sin commit (ver abajo)
+> **Ultima actualizacion:** 2026-11-30 | **Rama:** fix/recipe-agent-boundaries | **Arbol:** tesis publicada (commit 3d154d2 en origin)
 >
 > **Producto:** Generador de Exámenes en LaTeX propulsado por agentes de IA
 > **Fase actual:** Escritura de tesis (etapa 15) - TRABAJO EN PROCESO
@@ -49,8 +49,6 @@ sources: [{ id: copilot-instructions, resource: ../.github/copilot-instructions.
 > - ARCHITECTURE.md: arquitectura del sistema
 >
 > **Trabajo pendiente (prioridad alta):**
-> - Commit + push de los cambios de tesis (branch fix/recipe-agent-boundaries;
->   push pendiente por falta de credenciales en el entorno).
 > - Ronda 1 de revision y correccion del documento
 > - Verificacion de numeracion de paginas (max 22 antes de bibliografia)
 > - Ronda 2 de revision
